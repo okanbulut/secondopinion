@@ -18,7 +18,7 @@ jobs:
         with:
           use-public-rspm: true
       - name: Install R packages
-        run: Rscript -e 'install.packages(c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "testthat"))' 2>&1 | tail -20
+        run: Rscript -e 'install.packages(c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "testthat", "shiny"))' 2>&1 | tail -20
       - name: Build and check
         run: |
           R CMD build .
