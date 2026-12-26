@@ -67,9 +67,10 @@ These names mean the same thing for every package. The defaults come from the pa
 | `items_as` | numbers, ordered | All start as numbers |
 | `outliers` | keep, downweight | coefficientalpha downweights (`varphi = 0.1`); the others keep |
 | `scores` | raw, standardized | psych omega uses standardized items; the others use raw |
-| `variance` | observed, model | semTools uses observed; MBESS type "omega" uses model |
+| `variance` | observed, model, leftover | semTools uses observed; MBESS type "omega" and coefficientalpha use model; psych uses leftover |
 | `group_factors` | 1, 3 | psych omega uses 3; the others use 1 |
 | `auto_reverse` | yes, no | psych omega reverses items by itself (`flip = TRUE`); the others don't |
+| `estimator` | minres, likelihood | psych omega uses minimum residuals; the others use maximum likelihood |
 
 Definitions: `alpha`, `alpha_ordinal`, `omega_one_factor`, `omega_categorical`, `omega_total_group_factors`, `omega_hierarchical`.
 
@@ -168,6 +169,14 @@ The warning about too few people appears below 50. That is a starting value.
 **Stop for review.**
 
 ## Stage C
+
+**Done Dec 26, 2026.** All 247 test checks passed with the current version of each package, and the full package check had no errors or warnings.
+
+Three things were added while building:
+
+- psych works out omega total with a different formula. It takes each item's unique part away from the total, while the others start from the loadings. This is now a value of the `variance` setting, called `leftover`.
+- psych also uses minimum residuals where the others use maximum likelihood. This is the first known "Different calculation".
+- When definitions differ and matching them leaves a gap, the search goes on and names what explains the rest.
 
 ### Task 6: Cause search
 
