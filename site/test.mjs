@@ -29,16 +29,20 @@ const server = http.createServer(async (q, r) => {
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!fs.existsSync(file)) return r.writeHead(404).end();
   const data = fs.readFileSync(file);
-  if (q.method === "GET") entry.bytes = data.length;
   r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream",
     "content-length": data.length, "cache-control": "max-age=600" });
-  for (let i = 0; i < data.length; i += 65536) {
+  if (q.method === "HEAD") return r.end();
+  // The page may read only the start of a file and then stop.
+  for (let i = 0; i < data.length && !r.destroyed; i += 65536) {
     const chunk = data.subarray(i, i + 65536);
     if (slow) {
       free = Math.max(free, Date.now()) + chunk.length * 8 / 25e6 * 1000;
       await new Promise((f) => setTimeout(f, free - Date.now()));
     }
-    r.write(chunk);
+    if (r.destroyed) break;
+    // Waits until the browser takes it, so that a stopped download is noticed.
+    if (!r.write(chunk)) await Promise.race([new Promise((f) => r.once("drain", f)), new Promise((f) => r.once("close", f))]);
+    entry.bytes += chunk.length;
   }
   r.end();
 });
@@ -87,7 +91,7 @@ try {
 
   for (const s of expected) {
     await app.setInputFiles("#file", files + s.file);
-    await app.locator("#items input").first().waitFor();
+    await app.getByText(`${s.file} has`).waitFor({ timeout: 120e3 });
     await settle(app);
     check(await app.locator("#items input:checked").count() === 6, `${s.file}: all six items are picked at first`);
     await app.check("#reverse input[value=privateword2]");
@@ -158,6 +162,7 @@ try {
   const visit = requests.length;
   await page.close();
   const phone = await context.newPage();
+  phone.on("filechooser", () => {}); // makes Playwright watch for it from the start
   await phone.setViewportSize({ width: 375, height: 800 });
   ({ app, seconds } = await open(phone));
   console.log(`Second visit: ready after ${seconds.toFixed(1)} seconds, ${megabytes(visit)} MB downloaded.`);
@@ -188,6 +193,7 @@ try {
   await settle(app);
   check(await app.locator("#advice h2").innerText() !== "", "the keyboard alone answers the questions");
   const width = await app.evaluate(() => document.documentElement.scrollWidth);
+  if (width > 375) console.log("     too wide: " + await app.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > 380 && !e.closest("pre")).slice(0, 6).map((e) => `${e.tagName}#${e.id}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`).join(", ")));
   check(width <= 375, `no sideways scrolling at phone width (${width})`);
   await phone.screenshot({ path: shots + "phone.png", fullPage: true });
 
