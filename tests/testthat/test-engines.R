@@ -133,7 +133,7 @@ test_that("the R code gives the same number", {
   for (engine in engine_names()) {
     for (coefficient in engine_coefficients(engine)) {
       if (!engine_installed(engine)) next
-      r <- run_engine(engine, coefficient, items)
+      r <- run_engine(engine, coefficient, items, groups = list(1:3, 4:6))
       utils::capture.output(value <- suppressWarnings(eval(parse(text = r$call), list(items = items))))
       expect_equal(as.numeric(value), r$estimate, tolerance = 1e-10, info = engine)
     }
@@ -179,7 +179,12 @@ test_that("every setting the table allows can be run", {
       settings <- stats::setNames(list(v), s$setting[i])
       # psych allows this one only with one factor.
       if (s$engine[i] == "psych" && v == "observed") settings$group_factors <- "1"
-      r <- run_engine(s$engine[i], s$coefficient[i], example_items(), settings)
+      # psych works with given subscales only on standardized items.
+      if (s$engine[i] == "psych" && v == "given") settings$scores <- "standardized"
+      groups <- if (s$coefficient[i] == "omega_hierarchical") list(1:3, 4:6)
+      # Six items are too few for more than three groups.
+      if (s$setting[i] == "group_factors" && as.numeric(v) > 3) next
+      r <- run_engine(s$engine[i], s$coefficient[i], example_items(), settings, groups)
       expect_equal(r$status, "ok", info = paste(s$engine[i], s$coefficient[i], s$setting[i], v, r$message))
     }
   }
@@ -188,6 +193,6 @@ test_that("every setting the table allows can be run", {
 test_that("engine_info lists each package and coefficient", {
   info <- engine_info()
   expect_named(info, c("engine", "coefficient", "installed", "version", "tested_version"))
-  expect_equal(nrow(info), 10)
+  expect_equal(nrow(info), 11)
   expect_false("omega" %in% info$coefficient[info$engine == "ltm"])
 })

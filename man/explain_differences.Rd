@@ -4,13 +4,15 @@
 \alias{explain_differences}
 \title{Explain why packages differ}
 \usage{
-explain_differences(comparison, data)
+explain_differences(comparison, data, groups = NULL)
 }
 \arguments{
 \item{comparison}{The output of \code{\link[=compare_results]{compare_results()}}.}
 
 \item{data}{The items the results came from, such as
 \code{prepare_data(...)$items}.}
+
+\item{groups}{The item numbers of each subscale, for omega hierarchical.}
 }
 \value{
 A data frame with one row per pair that differs. \code{label} is

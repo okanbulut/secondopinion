@@ -99,12 +99,27 @@ try {
     await settle(app);
     for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(s.packages.includes(await c.getAttribute("value")));
     await settle(app);
+    if (s.subscales) {
+      await app.getByText("Group the items into subscales").click();
+      await app.selectOption("#n_subscales", "2");
+      await app.locator("select[id^=subscale_]").nth(5).waitFor();
+      for (let i = 0; i < 6; i++) await app.locator("select[id^=subscale_]").nth(i).selectOption(i < 3 ? "1" : "2");
+      await settle(app);
+    }
     const start = Date.now();
     await app.click("#compare");
     await done(app);
     const values = await app.locator(".comparison .value").allTextContents();
     check(JSON.stringify(values) === JSON.stringify(s.values), `${s.packages} ${s.coefficient}: ${values} (ordinary R: ${s.values})`);
     console.log(`     took ${((Date.now() - start) / 1000).toFixed(1)} seconds`);
+    const intervals = await app.locator(".intervals .range").allTextContents();
+    check(JSON.stringify(intervals) === JSON.stringify(s.intervals), `intervals: ${intervals} (ordinary R: ${s.intervals})`);
+    if (s.subscales) {
+      check(await app.locator(".subscale").count() === 2, "each subscale has its own results");
+      await page.screenshot({ path: shots + "subscales.png", fullPage: true });
+      await app.selectOption("#n_subscales", "0");
+      await settle(app);
+    }
     const warned = await app.locator("#results .problem").allInnerTexts();
     check(warned.length === 0, `no warnings are shown ${warned.join(" | ")}`);
     if (s === expected[0]) {
@@ -113,6 +128,12 @@ try {
       await settle(app);
       await app.waitForFunction(() => /Conflict|Best option/.test(document.querySelector("#advice").innerText), null, { timeout: 60e3 });
       console.log("     " + (await app.locator("#advice").innerText()).replaceAll("\n", "\n     "));
+      const before = Date.now();
+      await app.getByText("What each item adds").click();
+      await app.click("#show_items");
+      await app.locator("#items_table table").nth(2).waitFor({ timeout: 300e3 });
+      check(await app.locator("#items_table table").nth(1).locator("tbody tr").count() === 6, `item statistics show, ${((Date.now() - before) / 1000).toFixed(1)} seconds`);
+      await settle(app);
       await page.screenshot({ path: shots + "wide.png", fullPage: true });
       const text = await app.locator("#versions").innerText();
       check(s.packages.every((p) => text.includes(p + " ")), text.split("\n")[0]);

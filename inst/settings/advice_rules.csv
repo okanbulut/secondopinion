@@ -1,5 +1,5 @@
 rule,score,one_factor,options,skewed,loadings,suggestion,headline,also_accepted,ruled_out,because,source
-subscales,subscales,any,any,any,any,per_subscale,one coefficient for each subscale,,,Each subscale needs its own coefficient. Run each one separately.,Flora (2020)
+subscales,subscales,any,any,any,any,per_subscale,one coefficient for each subscale,,,Each subscale needs its own coefficient.,Flora (2020)
 several_factors,total,no,any,any,any,omega_hierarchical,omega hierarchical,,alpha|omega|categorical_omega,A single alpha or one-factor omega hides the separate factors. Omega hierarchical shows how much of the total score reflects what all items share.,Flora (2020)
 few_options,total,yes,few,any,any,categorical_omega,categorical omega,alpha,omega_hierarchical,"With 4 or fewer response options, categorical omega describes the observed total score.",Flora (2020); Doval et al. (2023) also accept alpha
 lopsided,total,yes,many,yes,any,omega|categorical_omega,omega and categorical omega together,,omega_hierarchical,"At least one item has very lopsided answers, and treating such items as numbers works less well.",Rhemtulla et al. (2012); skewness limit from West et al. (1995)

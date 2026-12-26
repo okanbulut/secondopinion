@@ -14,16 +14,24 @@ file.create(file.path(out, "empty.csv"))
 writeLines("some words", file.path(out, "notes.docx"))
 
 have <- unique(subset(engine_info(), installed)$engine)
-scenario <- function(file, coefficient, packages) {
+scenario <- function(file, coefficient, packages, subscales = NULL) {
   packages <- intersect(packages, have)
   if (length(packages) < 2) return(NULL)
-  x <- second_opinion(d, 1:6, coefficient, packages, reverse = 2)
-  values <- unlist(lapply(x$results, function(r) vapply(r, function(e) sprintf("%.3f", e$estimate), "")))
+  x <- second_opinion(d, 1:6, coefficient, packages, reverse = 2, subscales = subscales)
+  numbers <- function(x) unlist(lapply(unlist(unname(x$results), recursive = FALSE), function(e) {
+    if (e$status == "ok") sprintf("%.3f", e$estimate)
+  }))
+  values <- c(numbers(x), unlist(lapply(unname(x$subscales), numbers)))
+  intervals <- unlist(lapply(c(list(x), unname(x$subscales)), function(x) lapply(unname(x$intervals), function(k) {
+    vapply(unname(k$intervals), function(i) sprintf("%.3f to %.3f", i$lower, i$upper), "")
+  })))
   as_json <- function(v) paste0("[", paste0('"', v, '"', collapse = ", "), "]")
-  sprintf('{"file": "%s", "coefficient": %s, "packages": %s, "values": %s}',
-          file, as_json(coefficient), as_json(packages), as_json(values))
+  sprintf('{"file": "%s", "coefficient": %s, "packages": %s, "values": %s, "intervals": %s, "subscales": %s}',
+          file, as_json(coefficient), as_json(packages), as_json(values),
+          if (length(intervals)) as_json(intervals) else "[]", if (is.null(subscales)) "false" else "true")
 }
 s <- list(scenario("small.csv", c("alpha", "omega"), c("psych", "semTools", "coefficientalpha")),
           scenario("small.sav", c("alpha"), c("psych", "MBESS", "ltm")),
-          scenario("small.csv", c("omega", "categorical_omega"), c("semTools", "MBESS")))
+          scenario("small.csv", c("omega", "categorical_omega"), c("semTools", "MBESS")),
+          scenario("small.csv", c("alpha", "omega_hierarchical"), c("psych", "semTools"), list(a = 1:3, b = 4:6)))
 writeLines(c("[", paste(unlist(s), collapse = ",\n"), "]"), file.path(out, "expected.json"))

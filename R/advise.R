@@ -62,7 +62,9 @@ advise <- function(data, checks, answers = list(), tolerance = 0.01) {
   structure(list(
     suggestion = suggestion,
     headline = if (is.null(rule)) NA_character_ else rule$headline,
-    because = if (is.null(rule)) NA_character_ else rule$because,
+    because = if (is.null(rule)) NA_character_ else if (rule$suggestion == "per_subscale") {
+      paste(rule$because, if (length(data$groups)) "See the results of each subscale." else "Give your subscales to get them.")
+    } else rule$because,
     final = !is.null(rule) && answered && !length(conflicts),
     if_one_thing = !is.null(rule) && score == "total" && identical(answers$one_thing, "not_sure") &&
       rule$one_factor == "yes",
@@ -147,10 +149,11 @@ suggestion_values <- function(data, suggestion) {
     if (!coefficient %in% names(coefficient_choices) || !can_run(engine, coefficient) ||
         !engine_installed(engine)) return(NULL)
     choice <- coefficient_choices[[coefficient]]
-    settings <- choice$settings
+    settings <- group_settings(coefficient, choice$settings, data$groups)
+    if (coefficient == "omega_hierarchical" && engine != "psych" && is.null(data$groups)) return(NULL)
     # Only one-factor omega fits a suggestion of omega.
     if (coefficient == "omega" && engine == "psych") settings$group_factors <- "1"
-    r <- run_engine(engine, choice$coefficient, data$items, settings)
+    r <- run_engine(engine, choice$coefficient, data$items, settings, data$groups)
     if (r$status == "ok") data.frame(coefficient = coefficient, engine = engine, estimate = r$estimate)
   }, runs$engine, runs$coefficient)
   out <- do.call(rbind, c(list(no_values()), unname(rows)))
@@ -168,8 +171,10 @@ advice_notes <- function(data, suggestion, answers, few, tolerance) {
     ))
   }
   if ("omega_hierarchical" %in% suggestion) {
-    notes <- c(notes, paste0("Omega hierarchical comes from one package, psych, so there is no second opinion yet.",
-                             if (few) " It treats the items as numbers here."), group_factor_note(data))
+    notes <- c(notes, paste0(if (is.null(data$groups)) {
+      "Without subscales, omega hierarchical comes from one package, psych. Give your subscales to get a second opinion."
+    }, if (few) " It treats the items as numbers here."), if (is.null(data$groups)) group_factor_note(data))
+    notes <- trimws(notes[nzchar(notes)])
   }
   if (!few && identical(answers$ordered, "yes") && any(c("alpha", "omega") %in% suggestion)) {
     notes <- c(notes, "Items with 5 or more ordered options are treated as numbers here. That is common, but experts disagree.")

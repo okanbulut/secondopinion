@@ -103,7 +103,7 @@ test_that("omega hierarchical comes from psych alone and says so", {
   checks <- list(one_factor = one("no"), similar_loadings = list(similar = TRUE))
   a <- advise(d, checks, change(one_thing = "no"))
   expect_equal(a$packages, "psych")
-  expect_match(a$notes, "no second opinion", all = FALSE)
+  expect_match(a$notes, "comes from one package, psych", all = FALSE)
   expect_equal(a$values$estimate, suppressWarnings(psych::omega(d$items, plot = FALSE)$omega_h), tolerance = 1e-8)
 })
 

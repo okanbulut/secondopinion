@@ -11,6 +11,11 @@ yes <- list(ordered = "yes", one_thing = "yes", score = "total", reversed_ok = "
 print(second_opinion(d4[-(1:12), ], 1:6, "alpha", c("psych", "ltm"), answers = yes))
 print(second_opinion(d[-(1:12), ], 1:6, "alpha", c("psych", "ltm"), answers = yes)$advice)
 
+x <- second_opinion(d, 1:6, c("alpha", "omega"), c("psych", "MBESS", "coefficientalpha"))
+print(x)
+print(item_statistics(x))
+print(second_opinion(d, 1:6, "alpha", c("MBESS", "ltm", "coefficientalpha"), tolerance = .001))
+
 # Published examples, for docs/published-examples.md
 shelf <- new.env()
 data("example", package = "coefficientalpha", envir = shelf)
@@ -27,3 +32,8 @@ print(second_opinion(z, names(z), c("alpha", "omega"), c("semTools", "MBESS", "c
 print(second_opinion(psych::bfi, paste0("O", 1:5), c("alpha", "omega"), three, reverse = c("O2", "O5"), range = c(1, 6)))
 print(second_opinion(msq, c("anxious", "jittery", "nervous", "tense", "upset", relaxed), c("alpha", "omega"),
                      three, reverse = relaxed, range = c(0, 3)))
+
+# A general factor with three subscales (Holzinger and Swineford, 1939)
+hs <- lavaan::HolzingerSwineford1939
+print(second_opinion(hs, paste0("x", 1:9), c("alpha", "omega_hierarchical"), c("psych", "semTools"),
+                     subscales = list(visual = paste0("x", 1:3), textual = paste0("x", 4:6), speed = paste0("x", 7:9))))

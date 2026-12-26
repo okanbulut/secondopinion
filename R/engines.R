@@ -1,6 +1,6 @@
 # The shared format for every connector.
 #
-# A connector is a function(coefficient, settings) that returns the R code for
+# A connector is a function(coefficient, settings, groups) that returns the R code for
 # one call, as a list of unevaluated lines. The last line gives the estimate.
 # run_engine() runs those same lines, so the code shown to users is always the
 # code that produced the number.
@@ -77,25 +77,31 @@ new_result <- function(engine, coefficient, definition, estimate, settings, vers
 #' Run one package
 #'
 #' @param engine Name of the package, such as `"psych"`.
-#' @param coefficient `"alpha"`, `"omega"` or `"omega_hierarchical"` (psych only).
+#' @param coefficient `"alpha"`, `"omega"` or `"omega_hierarchical"` (psych and
+#'   semTools).
 #' @param data A data frame that holds only the items, with no missing values,
 #'   such as `prepare_data(...)$items`.
 #' @param settings A named list of settings to change from the package's own
 #'   defaults, such as `list(items_as = "ordered")`.
+#' @param groups For omega hierarchical, a list with the item numbers of each
+#'   subscale. semTools needs it.
 #' @return A list of class `so_result`. If the package can't give an answer,
 #'   `status` is `"no_result"` and `message` says why.
 #' @examplesIf requireNamespace("ltm", quietly = TRUE)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
 #' run_engine("ltm", "alpha", d)$estimate
 #' @export
-run_engine <- function(engine, coefficient, data, settings = list()) {
+run_engine <- function(engine, coefficient, data, settings = list(), groups = NULL) {
   check_engine(engine)
   allowed <- engine_settings(engine, coefficient)
   if (!nrow(allowed)) stop(engine, " has no ", coefficient, ".", call. = FALSE)
   settings <- merge_settings(settings, allowed, engine)
+  if (identical(settings$group_items, "given") && is.null(groups)) {
+    stop(engine, " needs to know which items belong to each subscale. Give `groups`.", call. = FALSE)
+  }
   missing <- Filter(function(p) !requireNamespace(p, quietly = TRUE), engine_packages(engine))
   definition <- definition_of(coefficient, settings)
-  lines <- engines()[[engine]]$code(coefficient, settings)
+  lines <- engines()[[engine]]$code(coefficient, settings, groups)
   done <- if (length(missing)) {
     list(value = NA_real_, message = paste0("Install ", list_names(missing), " to use this package."))
   } else {
@@ -105,8 +111,11 @@ run_engine <- function(engine, coefficient, data, settings = list()) {
   ok <- is.finite(done$value)
   new_result(engine, coefficient, definition, if (ok) done$value else NA_real_, settings,
              engine_version(engine), nrow(data), if (ok) "ok" else "no_result", done$message,
-             paste(vapply(lines, function(l) paste(deparse(l, width.cutoff = 100), collapse = "\n"), ""),
-                   collapse = "\n"))
+             lines_text(lines))
+}
+
+lines_text <- function(lines) {
+  paste(vapply(lines, function(l) paste(deparse(l, width.cutoff = 100), collapse = "\n"), ""), collapse = "\n")
 }
 
 merge_settings <- function(settings, allowed, engine) {
@@ -134,15 +143,19 @@ definition_of <- function(coefficient, settings) {
   if (settings$group_factors == "1") "omega_one_factor" else "omega_total_group_factors"
 }
 
-# Runs the lines and returns the estimate, or NA with the reason.
-evaluate_lines <- function(lines, items) {
+# Runs the lines and returns the estimate, or NA with the reason. An interval
+# has two numbers.
+evaluate_lines <- function(lines, items, size = 1) {
+  restore <- keep_random_state()
+  on.exit(restore())
   # Packages attached by the lines, such as lavaan for MBESS, are detached again.
   attached <- search()
-  on.exit(for (p in setdiff(search(), attached)) detach(p, character.only = TRUE))
+  on.exit(for (p in setdiff(search(), attached)) detach(p, character.only = TRUE), add = TRUE)
   warnings <- character()
   env <- new.env(parent = baseenv())
   env$items <- items
-  value <- NA_real_
+  nothing <- rep(NA_real_, size)
+  value <- nothing
   message <- ""
   utils::capture.output(tryCatch(
     withCallingHandlers(
@@ -154,16 +167,16 @@ evaluate_lines <- function(lines, items) {
       message = function(m) invokeRestart("muffleMessage")
     ),
     error = function(e) {
-      value <<- NA_real_
+      value <<- nothing
       message <<- conditionMessage(e)
     }
   ))
   value <- suppressWarnings(as.numeric(value))
-  if (length(value) != 1) value <- NA_real_
+  if (length(value) != size) value <- nothing
   failed <- grepl("not converge|no convergence|did not converge|solution has NOT been found", warnings)
-  if (any(failed)) value <- NA_real_
+  if (any(failed)) value <- nothing
   if (!nzchar(message)) message <- clean_text(unique(warnings))
-  if (!is.finite(value) && !nzchar(message)) message <- "The package gave no number."
+  if (!all(is.finite(value)) && !nzchar(message)) message <- "The package gave no number."
   list(value = value, message = clean_text(message))
 }
 

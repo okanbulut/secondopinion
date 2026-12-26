@@ -46,10 +46,8 @@ merge_cutoffs <- function(cutoffs) {
 
 # Runs code with a fixed seed, then puts the user's random state back.
 with_fixed_seed <- function(seed, code) {
-  had <- exists(".Random.seed", globalenv(), inherits = FALSE)
-  if (had) old <- get(".Random.seed", globalenv())
-  on.exit(if (had) assign(".Random.seed", old, globalenv())
-          else if (exists(".Random.seed", globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv()))
+  restore <- keep_random_state()
+  on.exit(restore())
   set.seed(seed)
   force(code)
 }
@@ -153,4 +151,14 @@ check_similar_loadings <- function(data, cutoff = 0.01) {
   omega <- run_engine("semTools", "omega", data)$estimate
   gap <- abs(omega - alpha)
   list(alpha = alpha, omega = omega, gap = gap, similar = within_tolerance(gap, cutoff))
+}
+
+# Remembers the user's own random state and returns a function that puts it back.
+keep_random_state <- function() {
+  had <- exists(".Random.seed", globalenv(), inherits = FALSE)
+  if (had) old <- get(".Random.seed", globalenv())
+  function() {
+    if (had) assign(".Random.seed", old, globalenv())
+    else if (exists(".Random.seed", globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv())
+  }
 }

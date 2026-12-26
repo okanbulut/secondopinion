@@ -7,6 +7,7 @@
 #' @param comparison The output of [compare_results()].
 #' @param data The items the results came from, such as
 #'   `prepare_data(...)$items`.
+#' @param groups The item numbers of each subscale, for omega hierarchical.
 #' @return A data frame with one row per pair that differs. `label` is
 #'   "Different definition", "Different setting", "Different calculation" or
 #'   "Unexplained". `matched_a` and `matched_b` are the results once the cause
@@ -21,11 +22,11 @@
 #'   explain_differences(x, d)$sentence
 #' }
 #' @export
-explain_differences <- function(comparison, data) {
+explain_differences <- function(comparison, data, groups = NULL) {
   results <- comparison$results
   names(results) <- vapply(results, `[[`, "", "engine")
   differ <- comparison$pairs[!comparison$pairs$agree, ]
-  rerun <- make_rerun(data)
+  rerun <- make_rerun(data, groups)
   rows <- lapply(seq_len(nrow(differ)), function(i) {
     explain_pair(results[[differ$engine_a[i]]], results[[differ$engine_b[i]]],
                  comparison$tolerance, rerun)
@@ -46,14 +47,14 @@ explanation <- function(a, b, label, cause, matched, sentence) {
 }
 
 # Remembers runs, so the same package and settings never run twice.
-make_rerun <- function(data) {
+make_rerun <- function(data, groups = NULL) {
   seen <- list()
   function(result, changes) {
     settings <- result$settings
     settings[names(changes)] <- changes
     key <- paste(c(result$engine, result$coefficient, names(settings), unlist(settings)), collapse = "|")
     if (is.null(seen[[key]])) {
-      seen[[key]] <<- run_engine(result$engine, result$coefficient, data, settings)
+      seen[[key]] <<- run_engine(result$engine, result$coefficient, data, settings, groups)
     }
     seen[[key]]
   }
@@ -200,6 +201,8 @@ setting_words <- list(
                model = "used the loadings and the variance its model expects",
                leftover = "used what is left after taking out each item's unique part"),
   group_factors = c(`1` = "used one factor", `3` = "used a general factor plus three group factors"),
+  group_items = c(found = "worked out from the data which items go together",
+                  given = "used the subscales you gave"),
   auto_reverse = c(yes = "reversed items that ran against the rest", no = "left every item as it was"),
   estimator = c(minres = "used minimum residuals", likelihood = "used maximum likelihood")
 )

@@ -1,4 +1,4 @@
-code_coefficientalpha <- function(coefficient, settings) {
+code_coefficientalpha <- function(coefficient, settings, groups) {
   call <- if (coefficient == "alpha") quote(coefficientalpha::alpha(items, test = FALSE))
     else quote(coefficientalpha::omega(items, test = FALSE))
   if (settings$outliers == "keep") call$varphi <- 0

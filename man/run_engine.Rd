@@ -4,18 +4,22 @@
 \alias{run_engine}
 \title{Run one package}
 \usage{
-run_engine(engine, coefficient, data, settings = list())
+run_engine(engine, coefficient, data, settings = list(), groups = NULL)
 }
 \arguments{
 \item{engine}{Name of the package, such as \code{"psych"}.}
 
-\item{coefficient}{\code{"alpha"}, \code{"omega"} or \code{"omega_hierarchical"} (psych only).}
+\item{coefficient}{\code{"alpha"}, \code{"omega"} or \code{"omega_hierarchical"} (psych and
+semTools).}
 
 \item{data}{A data frame that holds only the items, with no missing values,
 such as \code{prepare_data(...)$items}.}
 
 \item{settings}{A named list of settings to change from the package's own
 defaults, such as \code{list(items_as = "ordered")}.}
+
+\item{groups}{For omega hierarchical, a list with the item numbers of each
+subscale. semTools needs it.}
 }
 \value{
 A list of class \code{so_result}. If the package can't give an answer,

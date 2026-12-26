@@ -44,7 +44,11 @@ describe_comparison <- function(x, k) {
     reasons = if (NROW(why)) {
       data.frame(pair = paste(why$engine_a, "and", why$engine_b), label = why$label, sentence = why$sentence)
     },
+    intervals = describe_intervals(x, k),
     notes = c(
+      unlist(lapply(ok, function(r) if (grepl("negative|not positive definite", r$message)) {
+        paste0(r$engine, " warns that its model gives an impossible value, such as a negative variance. Treat its result with care.")
+      })),
       if (isTRUE(agree) && length(definitions) > 1) "These packages don't define this coefficient the same way.",
       if (isTRUE(agree) && length(shared) > 1) {
         paste0(paste(shared, collapse = " and "),
@@ -55,6 +59,27 @@ describe_comparison <- function(x, k) {
               "Chalmers (2018) argues against routine use. Zumbo and Kroc (2019) defend it.")
       }
     )
+  )
+}
+
+describe_intervals <- function(x, k) {
+  i <- x$intervals[[k]]
+  if (!length(i$intervals)) return(NULL)
+  list(
+    engines = names(i$intervals),
+    values = vapply(i$intervals, function(v) {
+      if (v$ok) format_interval(v, x$tolerance) else paste("No result:", v$message)
+    }, "", USE.NAMES = FALSE),
+    verdict = if (isTRUE(i$agree)) {
+      paste0("These intervals agree. Their ends differ by ", format_value(i$largest_gap, x$tolerance), " at most.")
+    } else if (isFALSE(i$agree)) {
+      paste0("These intervals differ. Their ends are up to ", format_value(i$largest_gap, x$tolerance), " apart.")
+    },
+    reasons = if (NROW(i$reasons)) {
+      data.frame(pair = paste(i$reasons$engine_a, "and", i$reasons$engine_b), label = i$reasons$label,
+                 sentence = i$reasons$sentence)
+    },
+    notes = c(if (length(i$none)) paste0("No interval of its own from: ", list_names(i$none), "."))
   )
 }
 
@@ -112,19 +137,13 @@ say <- function(...) cat(strwrap(paste0(...), width = 78, exdent = 2), sep = "\n
 print.second_opinion <- function(x, ...) {
   cat("Second opinion: ", describe_size(x), "\n", sep = "")
   for (line in describe_data(x)) say(line)
-  for (k in names(x$results)) {
-    d <- describe_comparison(x, k)
-    cat("\n", d$label, "\n", sep = "")
-    cat(paste0("  ", formatC(d$engines, width = -18), d$values, "\n"), sep = "")
-    say(d$verdict)
-    for (i in seq_len(NROW(d$reasons))) {
-      say("- ", d$reasons$pair[i], ": ", d$reasons$label[i], ". ", d$reasons$sentence[i])
-    }
-    for (note in d$notes) say(note)
-  }
-  if (length(x$skipped)) {
-    cat("\n")
-    for (s in x$skipped) say(s)
+  print_comparisons(x)
+  for (n in names(x$subscales)) {
+    s <- x$subscales[[n]]
+    cat("\n== ", n, ": ", describe_size(s), " ==\n", sep = "")
+    for (line in describe_data(s)) say(line)
+    print_comparisons(s)
+    say(describe_advice(s$advice)$title)
   }
   if (!is.null(x$advice)) {
     cat("\n")
@@ -133,6 +152,34 @@ print.second_opinion <- function(x, ...) {
   cat("\n")
   for (line in describe_versions(x)) say(line)
   invisible(x)
+}
+
+print_comparisons <- function(x) {
+  for (k in names(x$results)) {
+    d <- describe_comparison(x, k)
+    cat("\n", d$label, "\n", sep = "")
+    cat(paste0("  ", formatC(d$engines, width = -18), d$values, "\n"), sep = "")
+    say(d$verdict)
+    print_reasons(d$reasons)
+    for (note in d$notes) say(note)
+    if (!is.null(d$intervals)) {
+      cat("  95% confidence intervals\n")
+      cat(paste0("  ", formatC(d$intervals$engines, width = -18), d$intervals$values, "\n"), sep = "")
+      if (length(d$intervals$verdict)) say(d$intervals$verdict)
+      print_reasons(d$intervals$reasons)
+      for (note in d$intervals$notes) say(note)
+    }
+  }
+  if (length(x$skipped)) {
+    cat("\n")
+    for (s in x$skipped) say(s)
+  }
+}
+
+print_reasons <- function(reasons) {
+  for (i in seq_len(NROW(reasons))) {
+    say("- ", reasons$pair[i], ": ", reasons$label[i], ". ", reasons$sentence[i])
+  }
 }
 
 #' @export

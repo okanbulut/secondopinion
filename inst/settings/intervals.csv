@@ -1,0 +1,7 @@
+engine,coefficient,default,allowed,source
+psych,alpha,feldt,feldt,psych::alpha help
+MBESS,alpha,feldt,feldt|robust|bootstrap,MBESS::ci.reliability help. It has no default method.
+MBESS,omega,robust,robust,MBESS::ci.reliability help
+ltm,alpha,bootstrap,bootstrap,ltm::cronbach.alpha help
+coefficientalpha,alpha,robust,robust,coefficientalpha::summary.alpha help
+coefficientalpha,omega,robust,robust,coefficientalpha::summary.omega help

@@ -11,6 +11,13 @@
 #' report_sentence(x)
 #' @export
 report_sentence <- function(x) {
+  # With one coefficient for each subscale, the whole scale is left out.
+  parts <- vapply(names(x$subscales), function(n) paste0(n, ": ", scale_sentence(x$subscales[[n]])), "")
+  only_parts <- length(parts) && identical(x$advice$answers$score, "subscales")
+  paste(c(if (!only_parts) scale_sentence(x), parts), collapse = " ")
+}
+
+scale_sentence <- function(x) {
   values <- x$advice$values
   if (!NROW(values)) values <- compared_values(x)
   if (!nrow(values)) return("No package gave a result to report.")
@@ -21,11 +28,18 @@ report_sentence <- function(x) {
     size <- paste0("for the ", length(x$data$items), " items (n = ", x$data$n_used, ")")
     shown <- drop_zero(format_value(v$estimate, 0.01))
     r <- paste0(" in R ", getRversion())
-    if (length(unique(shown)) == 1) {
+    first <- if (length(unique(shown)) == 1) {
       paste0(label, " was ", shown[1], " ", size, ", computed with ", and_list(who), r, ".")
     } else {
       paste0(label, " ", size, " was ", and_list(paste(shown, "with", who)), r, ".")
     }
+    i <- Filter(function(i) i$ok && i$engine %in% v$engine, x$intervals[[k]]$intervals)
+    if (length(i)) {
+      i <- i[[1]]
+      first <- paste0(first, " The 95% confidence interval from ", i$engine, " was [",
+                      drop_zero(format_value(i$lower, 0.01)), ", ", drop_zero(format_value(i$upper, 0.01)), "].")
+    }
+    first
   }, "", USE.NAMES = FALSE), collapse = " ")
 }
 
@@ -65,6 +79,8 @@ report_code <- function(x, file = "mydata.csv") {
             list(tolerance = x$tolerance))
   if (length(x$advice$answers)) main$answers <- x$advice$answers
   if (length(i$cutoffs)) main$cutoffs <- i$cutoffs
+  if (length(i$subscales)) main$subscales <- i$subscales
+  if (isFALSE(i$intervals)) main$intervals <- FALSE
   main$seed <- i$seed
   code <- function(f, args) {
     lines <- vapply(names(args), function(n) {
@@ -77,6 +93,10 @@ report_code <- function(x, file = "mydata.csv") {
   calls <- vapply(runs, function(r) {
     paste0("# ", r$engine, ", ", gsub("_", " ", r$definition), "\n", r$call)
   }, "")
+  ranges <- Filter(function(i) i$ok, unlist(lapply(unname(x$intervals), `[[`, "intervals"), recursive = FALSE))
+  calls <- c(calls, vapply(unname(ranges), function(i) {
+    paste0("# ", i$engine, ", 95% confidence interval for ", i$coefficient, "\n", i$call)
+  }, ""))
   paste0(c(
     "# Install once: remotes::install_github(\"okanbulut/secondopinion\")",
     "library(secondopinion)",

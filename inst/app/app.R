@@ -14,7 +14,8 @@ if (is.null(load_packages)) {
   installed <- so$engine_names()
 }
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
-           "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha")
+           "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
+           "Omega hierarchical (needs subscales)" = "omega_hierarchical")
 
 step <- function(number, title, ...) {
   tags$section(class = "step", tags$h2(tags$span(class = "number", number), title), ...)
@@ -87,9 +88,16 @@ ui <- tags$html(
              tags$summary("Set the lowest and highest possible answers"),
              tags$p("Fill these in if some options were never chosen."),
              tags$div(class = "pair", numericInput("low", "Lowest", NULL), numericInput("high", "Highest", NULL))
+           ),
+           tags$details(
+             tags$summary("Group the items into subscales"),
+             tags$p("Each subscale gets its own results. It needs at least 3 items."),
+             selectInput("n_subscales", "Number of subscales", c("None" = "0", 2:8), selectize = FALSE),
+             uiOutput("subscale_picker")
            )),
       step(3, "Choose what to compute",
-           checkboxGroupInput("coefficient", "Coefficients", kinds, selected = "alpha")),
+           checkboxGroupInput("coefficient", "Coefficients", kinds, selected = "alpha"),
+           checkboxInput("intervals", "Compare 95% confidence intervals for alpha and omega", TRUE)),
       step(4, "Pick the packages",
            uiOutput("package_picker"),
            selectInput("tolerance", "Count results as the same when they are within",
@@ -101,7 +109,13 @@ ui <- tags$html(
     uiOutput("problem"),
     conditionalPanel(
       "output.has_result",
-      step(5, "Read the results", uiOutput("stale"), uiOutput("results")),
+      step(5, "Read the results", uiOutput("stale"), uiOutput("results"),
+           tags$details(
+             tags$summary("What each item adds"),
+             tags$p("Shows each item's mean and item-rest correlation, and each result without that item. Every package runs again for every item, so this can take a while."),
+             actionButton("show_items", "Show item statistics", class = "quiet"),
+             uiOutput("items_table")
+           )),
       step(6, "Confirm a few things",
            tags$p("Your answers turn the first suggestion into a final one."),
            lapply(names(so$checklist), question),
@@ -127,6 +141,7 @@ server <- function(input, output, session) {
   warnings <- reactiveVal()
   result <- reactiveVal()
   used <- reactiveVal()
+  item_table <- reactiveVal()
 
   load <- function(path, name) {
     problem(NULL)
@@ -170,8 +185,33 @@ server <- function(input, output, session) {
   })
   output$problem <- renderUI(if (!is.null(problem())) tags$p(class = "problem", role = "alert", problem()))
 
+  # One menu for each item. Its name uses the column number, because item names
+  # can hold any character.
+  menu_name <- function(item) paste0("subscale_", match(item, names(data())))
+  output$subscale_picker <- renderUI({
+    n <- as.integer(input$n_subscales)
+    if (!length(n) || n < 2) return()
+    choices <- c("None" = "0", stats::setNames(seq_len(n), paste("Subscale", seq_len(n))))
+    tags$div(class = "menus", lapply(input$items, function(item) {
+      before <- isolate(input[[menu_name(item)]])
+      selectInput(menu_name(item), item, choices, selectize = FALSE,
+                  selected = if (isTRUE(before %in% choices)) before else "0")
+    }))
+  })
+  outputOptions(output, "subscale_picker", suspendWhenHidden = FALSE)
+  subscales <- reactive({
+    n <- as.integer(input$n_subscales)
+    if (!length(n) || n < 2) return()
+    chosen <- vapply(input$items, function(item) {
+      v <- input[[menu_name(item)]]
+      if (is.null(v)) "0" else v
+    }, "")
+    stats::setNames(lapply(seq_len(n), function(i) input$items[chosen == i]), paste("Subscale", seq_len(n)))
+  })
+
   settings <- reactive(list(
-    file_name(), input$items, input$reverse, input$low, input$high, input$coefficient, input$packages, input$tolerance
+    file_name(), input$items, input$reverse, input$low, input$high, input$coefficient, input$packages, input$tolerance,
+    input$intervals, subscales()
   ))
 
   observeEvent(input$compare, {
@@ -187,7 +227,8 @@ server <- function(input, output, session) {
         load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
         second_opinion(
           data(), input$items, input$coefficient, as.character(input$packages), reverse = input$reverse,
-          range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
+          range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance),
+          subscales = subscales(), intervals = input$intervals
         )
       },
       warning = function(w) {
@@ -201,9 +242,12 @@ server <- function(input, output, session) {
     warnings(found)
     used(settings())
     for (id in names(so$checklist)) updateRadioButtons(session, id, selected = character(0))
+    item_table(NULL)
     result(x)
     if (!is.null(x)) session$sendCustomMessage("show_results", TRUE)
   })
+
+  observeEvent(input$show_items, item_table(item_statistics(req(result()))))
 
   answered <- reactive({
     req(result())
@@ -223,6 +267,7 @@ server <- function(input, output, session) {
     req(result())
     html(c(so$html_p(warnings(), "problem"), so$html_results(result())))
   })
+  output$items_table <- renderUI(html(so$html_items(req(item_table()))))
   output$advice <- renderUI(html(so$html_advice(answered()$advice)))
   output$sentence <- renderUI(tags$p(class = "sentence", report_sentence(answered())))
   output$code_text <- renderText(report_code(answered(), file_name()))

@@ -1,6 +1,6 @@
 # MBESS "hierarchical" is a one-factor omega with the observed variance of the
 # total score. It is not omega hierarchical.
-code_mbess <- function(coefficient, settings) {
+code_mbess <- function(coefficient, settings, groups) {
   ordered <- settings$items_as == "ordered"
   type <- if (coefficient == "alpha") "alpha"
     else if (ordered) "categorical"

@@ -83,7 +83,7 @@ test_that("two causes at once are found as a pair", {
 
 test_that("several settings that each close the gap are all named", {
   skip_without("psych")
-  with_fake_engine(function(coefficient, settings) {
+  with_fake_engine(function(coefficient, settings, groups) {
     extra <- if (settings$scores == "raw" || settings$outliers == "keep") 0 else .2
     list(bquote(psych::alpha(items)$total$raw_alpha + .(extra)))
   }, function(r) {
@@ -112,7 +112,7 @@ test_that("a different estimation method is a different calculation", {
 
 test_that("a gap nothing accounts for is unexplained", {
   skip_without("psych")
-  with_fake_engine(function(coefficient, settings) list(quote(psych::alpha(items)$total$raw_alpha + .05)))
+  with_fake_engine(function(coefficient, settings, groups) list(quote(psych::alpha(items)$total$raw_alpha + .05)))
   x <- explain(run("psych", "alpha"), run_engine("fake", "alpha", example_items()))
   expect_equal(x$label, "Unexplained")
   expect_true(is.na(x$cause))

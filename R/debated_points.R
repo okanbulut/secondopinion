@@ -34,6 +34,23 @@
 #' advice shows the values for two, three and four. Choose the number that
 #' matches how the scale was built.
 #'
+#' When you give your subscales, semTools computes it too, from a model with a
+#' general factor and one factor for each subscale. psych finds the groups of
+#' items from the data instead, so the two can differ.
+#'
+#' @section Confidence intervals:
+#' The packages use different methods for a 95% confidence interval. For alpha,
+#' psych uses Feldt's formula, ltm draws new samples from your data and
+#' coefficientalpha uses a robust standard error. MBESS offers many methods and
+#' no default, so we use Feldt's formula for alpha and robust standard errors
+#' for omega. Its authors recommend bootstrapping (Kelley and Pornprasertmanit,
+#' 2016), which takes much longer.
+#'
+#' @section Dropping items:
+#' An item-rest correlation below .30 gets a note. It is a rule of thumb.
+#' Dropping an item because it raises alpha in your sample can make a scale
+#' narrower, so look at what the item asks first.
+#'
 #' @section Lopsided answers and dropped rows:
 #' The skewness limit of 2 and the 5% limit for dropped rows are rules of
 #' thumb. They decide when an extra result or note is shown. They don't rule
@@ -49,6 +66,9 @@
 #'
 #' Garrido, L. E., Abad, F. J., and Ponsoda, V. (2013). A new look at Horn's
 #' parallel analysis with ordinal variables. \emph{Psychological Methods}.
+#'
+#' Kelley, K., and Pornprasertmanit, S. (2016). Confidence intervals for
+#' population reliability coefficients. \emph{Psychological Methods}.
 #'
 #' Revelle, W., and Condon, D. M. (2019). Reliability from alpha to omega: A
 #' tutorial. \emph{Psychological Assessment}.

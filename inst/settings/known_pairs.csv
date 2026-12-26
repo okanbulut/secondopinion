@@ -5,3 +5,5 @@ omega,outliers,scores,coefficientalpha against psych with one factor
 omega,scores,variance,psych with one factor against MBESS
 omega,scores,auto_reverse,psych with one factor against packages that do not reverse items
 omega,variance,auto_reverse,packages that differ in both
+omega_hierarchical,group_items,scores,psych against semTools with the subscales given
+omega_hierarchical,scores,estimator,psych against semTools

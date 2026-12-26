@@ -14,7 +14,9 @@ second_opinion(
   tolerance = 0.01,
   answers = list(),
   cutoffs = list(),
-  seed = 2026
+  seed = 2026,
+  subscales = NULL,
+  intervals = TRUE
 )
 }
 \arguments{
@@ -23,7 +25,8 @@ second_opinion(
 \item{items}{Names or column numbers of the items. At least 3.}
 
 \item{coefficient}{One or more of \code{"alpha"}, \code{"omega"}, \code{"ordinal_alpha"} and
-\code{"categorical_omega"}.}
+\code{"categorical_omega"}.
+\code{"omega_hierarchical"} also works when you give \code{subscales}.}
 
 \item{packages}{Two or three of \code{"psych"}, \code{"semTools"}, \code{"MBESS"}, \code{"ltm"}
 and \code{"coefficientalpha"}.}
@@ -41,6 +44,13 @@ is .01, and you can only make it stricter.}
 \code{\link[=advise]{advise()}}. You can also add them later with \code{\link[=answer_checklist]{answer_checklist()}}.}
 
 \item{cutoffs, seed}{Passed to \code{\link[=check_one_factor]{check_one_factor()}}.}
+
+\item{subscales}{A named list with the items of each subscale, such as
+\code{list(worry = 1:4, tension = 5:8)}. Each subscale also gets its own
+comparison, in \code{x$subscales}. Each needs at least 3 items.}
+
+\item{intervals}{Whether to compare 95\% confidence intervals too. They exist
+for alpha and omega.}
 }
 \value{
 An object of class \code{second_opinion}. Print it to see the comparison.

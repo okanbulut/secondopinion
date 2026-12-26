@@ -15,7 +15,7 @@ html_p <- function(x, class = NULL) {
 html_results <- function(x) {
   c(html_p(describe_data(x), "note"),
     unlist(lapply(names(x$results), function(k) html_comparison(x, k))),
-    html_p(x$skipped, "note"))
+    html_p(x$skipped, "note"), html_subscales(x))
 }
 
 html_comparison <- function(x, k) {
@@ -24,11 +24,31 @@ html_comparison <- function(x, k) {
   c('<section class="comparison">', paste0("<h2>", esc(d$label), "</h2>"),
     html_line(d, x$tolerance, agree),
     html_p(d$verdict, if (isFALSE(agree)) "verdict differ" else "verdict"),
-    if (NROW(d$reasons)) c("<h3>Why they differ</h3><dl>", paste0(
-      "<dt>", esc(d$reasons$pair), "</dt><dd><strong>", esc(d$reasons$label), ".</strong> ",
-      esc(d$reasons$sentence), "</dd>"
-    ), "</dl>"),
-    html_p(d$notes, "note"), "</section>")
+    if (NROW(d$reasons)) c("<h3>Why they differ</h3>", html_reasons(d$reasons)),
+    html_p(d$notes, "note"), html_intervals(d$intervals), "</section>")
+}
+
+html_reasons <- function(reasons) {
+  if (!NROW(reasons)) return(NULL)
+  c("<dl>", paste0("<dt>", esc(reasons$pair), "</dt><dd><strong>", esc(reasons$label), ".</strong> ",
+                   esc(reasons$sentence), "</dd>"), "</dl>")
+}
+
+html_intervals <- function(i) {
+  if (is.null(i)) return(NULL)
+  c("<h3>95% confidence intervals</h3><ul class=\"intervals\">",
+    paste0("<li><span class=\"who\">", esc(i$engines), "</span><span class=\"range\">", esc(i$values), "</span></li>"),
+    "</ul>", html_p(i$verdict), html_reasons(i$reasons), html_p(i$notes, "note"))
+}
+
+html_subscales <- function(x) {
+  unlist(lapply(names(x$subscales), function(n) {
+    s <- x$subscales[[n]]
+    c('<section class="subscale">', paste0("<h2>", esc(n), "</h2>"),
+      html_p(paste0(describe_size(s), ": ", list_names(s$inputs$items), ".")),
+      gsub("(</?)h3>", "\\1h4>", gsub("(</?)h2>", "\\1h3>", html_results(s))),
+      html_p(describe_advice(s$advice)$title, "verdict"), "</section>")
+  }))
 }
 
 # Each package gets a row with its value as a mark on a shared line. The shaded

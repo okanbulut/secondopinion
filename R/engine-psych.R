@@ -1,4 +1,4 @@
-code_psych <- function(coefficient, settings) {
+code_psych <- function(coefficient, settings, groups) {
   if (coefficient == "alpha") {
     if (settings$items_as == "ordered") {
       return(list(quote(correlations <- psych::polychoric(items)$rho),
@@ -6,6 +6,13 @@ code_psych <- function(coefficient, settings) {
     }
     if (settings$scores == "standardized") return(list(quote(psych::alpha(items)$total$std.alpha)))
     return(list(quote(psych::alpha(items)$total$raw_alpha)))
+  }
+  if (identical(settings$group_items, "given")) {
+    if (settings$scores == "raw") {
+      return(list(quote(stop("psych works out omega hierarchical this way only with items on the same scale."))))
+    }
+    return(c(standardize_line(settings), group_model(groups),
+             list(quote(psych::omegaFromSem(fit, plot = FALSE)$omega))))
   }
   call <- quote(psych::omega(items, plot = FALSE))
   if (settings$group_factors != "3") call$nfactors <- as.numeric(settings$group_factors)
