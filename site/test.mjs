@@ -193,7 +193,7 @@ try {
   await settle(app);
   check(await app.locator("#advice h2").innerText() !== "", "the keyboard alone answers the questions");
   const width = await app.evaluate(() => document.documentElement.scrollWidth);
-  if (width > 375) console.log("     too wide: " + await app.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > 380 && !e.closest("pre")).slice(0, 6).map((e) => `${e.tagName}#${e.id}.${e.className} ${Math.round(e.getBoundingClientRect().right)}`).join(", ")));
+  if (width > 375) console.log("     too wide: " + await app.evaluate(() => `window ${innerWidth}, ` + [...document.querySelectorAll("*")].filter((e) => e.scrollWidth > innerWidth || e.getBoundingClientRect().right > innerWidth + 1).slice(0, 12).map((e) => `${e.tagName}#${e.id}.${e.className} ${e.scrollWidth} ${Math.round(e.getBoundingClientRect().right)} ${getComputedStyle(e).overflowX}`).join("; ")));
   check(width <= 375, `no sideways scrolling at phone width (${width})`);
   await phone.screenshot({ path: shots + "phone.png", fullPage: true });
 
