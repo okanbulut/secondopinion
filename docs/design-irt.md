@@ -50,7 +50,7 @@ These all describe the data equally well. mirt and TAM fix the slope at 1 and es
 | 11 | 2.87, -1.33, .87 | 1.61, -3.23, .06 |
 | 14 | 3.34, 0.29, .54 | 10.55, 0.50, .58 |
 
-Two very different answers with the same fit mean the data cannot settle these items. One package alone doesn't show that. Neither package warned me clearly: ltm reported success, and mirt's own check said it had not settled when I asked for a stricter stop.
+Two very different answers with the same fit mean the data cannot settle these items. One package alone doesn't show that. ltm reported success. mirt's own check said it had not settled, even with a much stricter stop. My runs hid warning messages, so I can't say what a user would see on screen.
 
 **Scores depend on the method, not the package.** With the same method, scores from mirt, TAM and ltm agree within .002. With different methods, the lowest scorer on LSAT6 gets -1.90 or -5.70.
 
@@ -101,7 +101,7 @@ second_opinion_irt(mydata, items = 1:15, model = "2PL", packages = c("mirt", "TA
 | Scoring method | mirt and TAM average over the possible values (EAP). ltm takes the most likely one (MAP) |
 | How standard errors are computed | TAM against mirt and ltm |
 | Estimation method | eRm uses conditional maximum likelihood, the others marginal |
-| The data cannot settle the item | Same log-likelihood, different values. Tested by starting again from the other package's answer |
+| The data cannot settle the item | Nearly the same log-likelihood, different values. Tested by starting again from the other package's answer |
 
 Each one is a rerun with one setting matched. If no rerun closes the gap, it stays "Unexplained".
 
