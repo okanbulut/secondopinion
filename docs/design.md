@@ -2,6 +2,8 @@
 
 Dec 26, 2026 · @Okan Bulut
 
+Approved Dec 26, 2026, with the changes in the [design review](design-review.md) now included.
+
 ## Purpose
 
 Version 1 lets anyone run one reliability analysis through several R packages at once, see whether they agree, and learn why when they don’t.
@@ -30,7 +32,7 @@ Version 1 covers coefficient alpha and omega for one scale at a time, using five
 | semTools (with lavaan) | Yes   | Yes   | [Found](https://simsem.r-universe.dev/semTools) |
 | MBESS                  | Yes   | Yes   | [Found](https://yelleknek.r-universe.dev/MBESS) |
 | ltm                    | Yes   | No    | [Found](https://drizopoulos.r-universe.dev/ltm) |
-| coefficientalpha       | Yes   | Yes   | To confirm                                      |
+| coefficientalpha       | Yes   | Yes   | [Found](https://johnnyzhz.r-universe.dev/coefficientalpha) |
 
 A browser build existing does not prove the functions we need run correctly there. That is the first thing to test.
 
@@ -64,12 +66,12 @@ The results page might look like this. The numbers are made up.
 
 Reliability of your 12 items (4 response options, n = 640)  
   
-psych semTools ltm  
-Alpha 0.78 0.89 0.78  
+psych ltm coefficientalpha  
+Alpha 0.78 0.78 0.81  
   
 These differ by more than .01. Why? \[Change tolerance\]  
-semTools treated the items as ordered categories.  
-psych and ltm treated them as numbers.  
+coefficientalpha gave less weight to unusual cases.  
+psych and ltm counted every case equally.  
 With that setting matched, all three give 0.78.  
   
 First suggestion: categorical omega  
@@ -83,7 +85,8 @@ Reversed items are marked \[Yes\] \[Fix\]
   
 Best option for you: categorical omega  
 Computed by: semTools, MBESS  
-Ruled out: ordinary alpha, omega hierarchical  
+Also accepted by some experts: ordinary alpha  
+Ruled out: omega hierarchical  
   
 \[Sentence for your paper\] \[R code\] \[Download report\]
 
@@ -91,10 +94,16 @@ In R:
 
 second_opinion(mydata, items = 1:12,  
 coefficient = "alpha",  
-packages = c("psych", "semTools", "ltm"),  
+packages = c("psych", "ltm", "coefficientalpha"),  
 tolerance = 0.01)
 
 Missing data gets one shared rule: every package analyses the same complete rows by default, and the page says how many rows were dropped. Otherwise the packages could differ only because they handle missing answers differently.
+
+If more than 10% of rows are dropped, coefficientalpha also runs on all rows. That result is shown separately and is not part of the agreement check.
+
+The first run treats items as numbers in every package. Ordinal alpha appears only when the user asks for it.
+
+If a package gives no answer, the page says "No result" with the reason in plain words. When packages agree, the page says which of them share code.
 
 ## How differences are explained
 
@@ -102,7 +111,7 @@ The tool finds causes by rerunning the analysis, not by guessing. Every differen
 
 | Label                 | Meaning                                                                       | Example                                           |
 |-----------------------|-------------------------------------------------------------------------------|---------------------------------------------------|
-| Different setting     | A default differs, and matching it closes the gap                             | Items treated as numbers or as ordered categories |
+| Different setting     | A default differs, and matching it closes the gap                             | Unusual cases counted fully or given less weight  |
 | Different definition  | The same name covers different coefficients                                   | Omega total in psych and in MBESS                 |
 | Different calculation | Same definition and settings, but the numbers still differ for a known reason | A different estimation method                     |
 | Unexplained           | No tested rule accounts for it                                                | Logged as a lead for the white paper              |
@@ -120,6 +129,8 @@ The search runs in this order:
 5.  Try known pairs of settings if no single one closes the gap.
 
 6.  Label anything left as unexplained.
+
+psych's omega total uses three group factors by default, while the other packages use one. MBESS has a type called "hierarchical" that is a one-factor omega, not omega hierarchical. The two are never compared.
 
 This depends on a maintained table of each package’s settings, defaults, definitions and tested versions. A scheduled check reruns the tests when a package updates. If a user has a version we haven’t tested, the results say so.
 
@@ -147,29 +158,41 @@ Each answer rules out options, and the page shows what was ruled out and why. If
 | One factor, 4 or fewer response options                  | Categorical omega                                                     | It describes the [observed total score](https://journals.sagepub.com/doi/10.1177/2515245920951747) |
 | More than one factor                                     | One coefficient per subscale, or omega hierarchical for a total score | A single alpha hides the separate factors                                                          |
 | Many missing answers or outliers                         | Robust estimates from coefficientalpha                                | It was [built for these cases](https://cran.r-project.org/package=coefficientalpha)                |
+| One factor, 5 or more response options, an item with skewness beyond 2 | Omega and categorical omega together | Treating items as numbers works less well when answers are lopsided |
 | Mixed or unclear signs                                   | No suggestion                                                         | The page lists what was unclear                                                                    |
 
-Ordinal alpha gets a standing note whenever it appears. It describes hypothetical continuous answers, and [Chalmers (2018)](https://journals.sagepub.com/doi/full/10.1177/0013164417727036) argues against using it in routine reports.
+Several rows can fit one dataset. The tool checks the number of factors first, then response options, then loadings. Missing answers and outliers add a note and never replace the main suggestion. The outlier note appears when robust and ordinary results differ by more than the tolerance on the same rows.
 
-The five-option cutoff follows [common guidance](https://www.psicothema.com/pdf/4785.pdf), but experts disagree. Some accept ordinary alpha for items with few options. The help page should say so.
+Of the five packages, only psych works out omega hierarchical from the data alone. Version 1 shows it as "from one package, no second opinion yet".
 
-These rules are a first draft and need an expert check against the full papers before any code uses them.
+Ordinal alpha gets a standing note whenever it appears. It describes hypothetical continuous answers, and [Chalmers (2018)](https://journals.sagepub.com/doi/full/10.1177/0013164417727036) argues against using it in routine reports. [Zumbo and Kroc (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6777067) defend it, and the note cites both.
 
-### Proposed rule: one factor
+The five-option cutoff follows [common guidance](https://www.psicothema.com/pdf/4785.pdf), but experts disagree. Some accept ordinary alpha for items with few options, so the results page shows it as also accepted.
 
-Status: proposed, not yet agreed. The tool would treat a scale as one factor only when all three of these agree:
+The skewness limit of 2 and the 10% limit for dropped rows are starting values, not taken from these papers.
+
+### Rule: one factor
+
+Status: agreed Dec 26, 2026. The tool treats a scale as one factor only when all three of these agree:
 
 1.  Parallel analysis suggests one factor.
 
-2.  A one-factor model fits acceptably. The starting cutoffs are CFI of .95 or higher and RMSEA of .06 or lower. They are common but debated, so users could change them.
+2.  A one-factor model fits acceptably. The starting cutoffs are CFI of .95 or higher and RMSEA of .06 or lower. They are common but debated, so users can change them.
 
 3.  The user confirms the scale was built to measure one thing.
 
 If they disagree, the tool explains the disagreement and asks about subscales.
 
-### Proposed rule: similar loadings
+- **Three items:** fit can't be tested, so the tool says so and relies on the user's answer.
+- **Four or five items:** use CFI of .95 or higher and SRMR of .08 or lower, not RMSEA.
+- **Ordered items:** use lavaan's robust CFI and RMSEA. If they can't be computed, the fit is unclear.
+- **"Not sure":** the suggestion reads "if the scale measures one thing" and is not final.
 
-Status: proposed, not yet agreed. Loadings count as similar when alpha and omega are within the user’s tolerance. This check runs only after the one-factor rule is met.
+Parallel analysis uses a fixed random seed. For items with 4 or fewer options it uses polychoric correlations, then ordinary correlations if those fail.
+
+### Rule: similar loadings
+
+Status: agreed Dec 26, 2026. Loadings count as similar when alpha and omega are within .01 of each other. This cutoff is separate from the user’s tolerance. Both values come from the same package and the same rows. This check runs only after the one-factor rule is met.
 
 The rule asks whether unequal loadings change the answer, so it needs no separate loading cutoff. These values are worked out for six standardized items with one factor.
 
@@ -180,7 +203,7 @@ The rule asks whether unequal loadings change the answer, so it needs no separat
 | .80, .80, .70, .60, .50, .40 | .798  | .807  | .009 | Yes             |
 | .90, .80, .70, .50, .30, .20 | .728  | .759  | .031 | No              |
 
-A stricter tolerance also makes this rule stricter.
+Longer scales pass more easily, so passing means that unequal loadings don’t matter here, not that the loadings are equal.
 
 ## Approach and structure
 
@@ -248,12 +271,9 @@ The same engine can later run across many public datasets to show how often pack
 
 ## Still open
 
-- [ ] Agree on the proposed one-factor rule
-
-- [ ] Agree on the proposed similar-loadings rule
-
-- [ ] Check the suggestion rules against the full papers
-
-- [ ] Confirm that secondopinion is free on CRAN (it did not appear in the CRAN mirror on GitHub)
-
-- [ ] Test all five packages in a browser, starting with whether coefficientalpha has a browser build
+- [x] Agree on the one-factor rule
+- [x] Agree on the similar-loadings rule
+- [ ] Okan's own read of the suggestion rules against the full papers
+- [x] Confirm that secondopinion is free on CRAN (not in the list on Dec 26, 2026; check again before submitting)
+- [x] Find a coefficientalpha browser build
+- [ ] Test all five packages in a browser

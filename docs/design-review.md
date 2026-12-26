@@ -1,6 +1,6 @@
 # Design review
 
-Dec 26, 2026. Status: **proposed, waiting for Okan's approval.** Nothing here changes [the design](design.md) until it is approved.
+Dec 26, 2026. Status: **approved by Okan on Dec 26, 2026.** These changes are now in [the design](design.md).
 
 The design holds up and can be built. Three things need to change first: the sample result with .89 from semTools no longer matches how semTools works, two suggestion rules say more than their sources do, and the two proposed rules need small fixes to be reliable.
 

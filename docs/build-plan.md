@@ -1,10 +1,10 @@
 # Second Opinion version 1 build plan
 
-Dec 26, 2026. Status: **proposed, waiting for Okan's approval.** No code is written until then.
+Dec 26, 2026. Status: **approved by Okan on Dec 26, 2026.**
 
 **Goal:** an R package and a browser website that run one reliability analysis through several R packages, compare the results and explain differences.
 
-**Based on:** [the design](design.md), with the changes in [the design review](design-review.md). If Okan rejects a change, the task that uses it follows the design as written.
+**Based on:** [the design](design.md), which now includes the changes from [the design review](design-review.md).
 
 ## The plan in brief
 
