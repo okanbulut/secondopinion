@@ -18,6 +18,10 @@ second_opinion(d, items = 1:6, coefficient = "alpha",
 
 The example data are made up.
 
+To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is built and tested but not online yet.
+
+`report_html()` saves a report, `report_sentence()` writes a sentence for your paper and `report_code()` gives the R code. The help page `?debated_points` lists the choices that experts disagree on.
+
 ## Documents
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.

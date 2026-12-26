@@ -25,6 +25,8 @@ coefficient_choices <- list(
 #'   [advise()]. You can also add them later with [answer_checklist()].
 #' @param cutoffs,seed Passed to [check_one_factor()].
 #' @return An object of class `second_opinion`. Print it to see the comparison.
+#' @seealso [debated_points] for the choices experts disagree on, and
+#'   [report_html()] to save the result.
 #' @examples
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
 #' if (all(engine_info()$installed)) {

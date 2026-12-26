@@ -58,3 +58,7 @@ if (all(engine_info()$installed)) {
                  packages = c("psych", "ltm", "coefficientalpha"))
 }
 }
+\seealso{
+\link{debated_points} for the choices experts disagree on, and
+\code{\link[=report_html]{report_html()}} to save the result.
+}

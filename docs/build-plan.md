@@ -274,9 +274,9 @@ The app follows the design's six steps and uses only the package's own functions
 ### Task 11: Checks and release
 
 - [ ] Compare results with published examples. I will bring you a list to choose from.
-- [ ] Simulate data with known reliability and confirm the results come close.
-- [ ] Add a weekly workflow that tests the newest package versions and opens a GitHub issue if anything changes.
-- [ ] Write the help pages, including the debated points: the five-option cutoff, the fit cutoffs and ordinal alpha.
+- [x] Simulate data with known reliability and confirm the results come close.
+- [x] Add a weekly workflow that tests the newest package versions and opens a GitHub issue if anything changes.
+- [x] Write the help pages, including the debated points: the five-option cutoff, the fit cutoffs and ordinal alpha.
 
 **Not now:** CRAN. Okan decided on Dec 26, 2026 to keep the package on GitHub until it is fully checked. When the time comes, check the name again. Okan submits it.
 
