@@ -49,7 +49,9 @@ matches how the scale was built.
 
 When you give your subscales, semTools computes it too, from a model with a
 general factor and one factor for each subscale. psych finds the groups of
-items from the data instead, so the two can differ.
+items from the data instead, so the two can differ. On its own, semTools
+counts the subscale factors as reliable too, which gives omega total. We tell
+it to count only the general factor.
 }
 
 \section{Confidence intervals}{

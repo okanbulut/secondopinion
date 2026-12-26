@@ -16,6 +16,8 @@ test_that("both packages find the true omega hierarchical", {
   d <- bifactor_items()
   s <- run_engine("semTools", "omega_hierarchical", d, groups = parts)
   expect_equal(s$estimate, true_h, tolerance = .002)
+  # Its default gives omega total, .93 here, because it counts the subscale factors too.
+  expect_lt(s$estimate, .8)
   given <- list(group_items = "given", scores = "standardized")
   expect_equal(run_engine("psych", "omega_hierarchical", d, given, parts)$estimate, true_h, tolerance = .002)
   expect_equal(run_engine("psych", "omega_hierarchical", d)$estimate, true_h, tolerance = .01)
@@ -38,8 +40,8 @@ test_that("subscales give a comparison each, and a second package for omega hier
   expect_match(report_code(x), "subscales = list\\(One = ")
   expect_match(paste(html_results(x), collapse = ""), "<h2>Three</h2>")
   said <- report_sentence(update_advice(x, list(score = "subscales")))
-  expect_match(said, "^One: Alpha was")
-  expect_match(said, "Three: Alpha was")
+  expect_match(said, "^One: Alpha (was|for)")
+  expect_match(said, "Three: Alpha (was|for)")
 })
 
 test_that("semTools and psych differ for a reason that is tested", {

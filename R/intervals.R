@@ -97,11 +97,19 @@ explain_intervals <- function(a, b, data, tolerance) {
     return(row("Different method", paste(paste(differ, collapse = " "),
       "Neither package offers the other's method, so we can't test whether that is the whole reason.")))
   }
-  for (method in shared) {
+  gaps <- vapply(shared, function(method) {
     new <- lapply(list(a, b), function(i) run_interval(i$engine, i$coefficient, data, method, "keep"))
-    if (new[[1]]$ok && new[[2]]$ok && within_tolerance(interval_gap(new[[1]], new[[2]]), tolerance)) {
-      return(row("Different method", paste0(paste(differ, collapse = " "), " With that matched, the intervals agree.")))
-    }
+    if (new[[1]]$ok && new[[2]]$ok) interval_gap(new[[1]], new[[2]]) else Inf
+  }, 1)
+  best <- which.min(gaps)
+  # With a stricter tolerance, a match within .01 is still named, with what is left.
+  if (length(differ) && length(best) && within_tolerance(gaps[[best]], 0.01)) {
+    return(row("Different method", paste(c(differ, if (within_tolerance(gaps[[best]], tolerance)) {
+      "With that matched, the intervals agree."
+    } else {
+      c(paste0("With that matched, the ends are still ", format_value(gaps[[best]], tolerance), " apart."),
+        if (shared[best] == "bootstrap") "This method draws random samples, so small gaps are expected.")
+    }), collapse = " ")))
   }
   row("Unexplained", "We did not find the reason. Matching the methods we know about did not bring the intervals together.")
 }

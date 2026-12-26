@@ -1,7 +1,11 @@
 code_semtools <- function(coefficient, settings, groups) {
   if (coefficient == "omega_hierarchical") {
-    return(c(standardize_line(settings), group_model(groups),
-             list(quote(semTools::compRelSEM(fit)[["general"]]))))
+    # Newer versions count the subscale factors as reliable too, which gives
+    # omega total, unless told that only the general factor counts. Older versions
+    # have no such argument and always count one factor.
+    hierarchical <- quote(semTools::compRelSEM(fit, true = list(general = "general"))[["general"]])
+    if (engine_installed("semTools") && !"true" %in% names(formals(semTools::compRelSEM))) hierarchical[[2]]$true <- NULL
+    return(c(standardize_line(settings), group_model(groups), list(hierarchical)))
   }
   fit <- quote(lavaan::cfa(model, data = items, std.lv = TRUE))
   reliability <- quote(semTools::compRelSEM(fit))

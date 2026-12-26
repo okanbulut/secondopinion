@@ -296,6 +296,17 @@ The package lists Okan's GitHub no-reply address as the contact. CRAN will need 
 
 **Final review.**
 
+## Stage F: the rest of reliability
+
+Added on Dec 26, 2026. Okan asked to include every comparison before the hosted Shiny app is published.
+
+- [x] 95% confidence intervals for alpha and omega, with a reason when they differ.
+- [x] Item statistics: item-rest correlations, and each result without each item.
+- [x] Subscales, each with its own comparison, suggestion and sentence.
+- [x] Omega hierarchical from psych and semTools, using the subscales.
+
+Next is [factor analysis](design-factor-analysis.md), once the design is approved. The hosted Shiny app comes last.
+
 ## Most likely to trip up a real user
 
 | Situation | What should happen | Tested in |

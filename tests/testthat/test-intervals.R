@@ -55,6 +55,15 @@ test_that("different intervals are explained only by a rerun", {
   expect_match(x$sentence, "the intervals agree")
 })
 
+test_that("a stricter tolerance shows the gap that random samples leave", {
+  skip_without("MBESS")
+  skip_without("ltm")
+  d <- example_items()
+  x <- explain_intervals(run_interval("MBESS", "alpha", d), run_interval("ltm", "alpha", d), d, 1e-4)
+  expect_equal(x$label, "Different method")
+  expect_match(x$sentence, "still 0\\.0[0-9]+ apart. This method draws random samples")
+})
+
 test_that("intervals appear in every output, unless they are turned off", {
   skip_without("psych")
   skip_without("semTools")
