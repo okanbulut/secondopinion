@@ -1,9 +1,11 @@
-# Builds the website and tests it in Chrome. It does not publish anything.
+# Builds the website and tests it in Chrome. On main, a site that passes goes
+# online at https://okanbulut.github.io/secondopinion/
 name: Website
 on:
   push:
     branches: [main, "stage-*"]
     paths: ["R/**", "inst/**", "site/**", "DESCRIPTION", ".github/workflows/site.yaml"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -36,3 +38,20 @@ jobs:
         with:
           name: site-test
           path: site/test-output
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site/public
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - id: online
+        uses: actions/deploy-pages@v4
