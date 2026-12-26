@@ -2,7 +2,7 @@
 
 Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It is being built as an R package (`secondopinion`) and a website that runs in the visitor's browser.
 
-The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is built. The website is not online yet.
+The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is done too.
 
 ## Try it
 
@@ -18,7 +18,7 @@ second_opinion(d, items = 1:6, coefficient = "alpha",
 
 The example data are made up.
 
-To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is built and tested but not online yet.
+To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is at [www.okanbulut.com/secondopinion](https://www.okanbulut.com/secondopinion/).
 
 `report_html()` saves a report, `report_sentence()` writes a sentence for your paper and `report_code()` gives the R code. The help page `?debated_points` lists the choices that experts disagree on.
 

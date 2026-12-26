@@ -1,5 +1,5 @@
 # Builds the website and tests it in Chrome. On main, a site that passes goes
-# online at https://okanbulut.github.io/secondopinion/
+# online at https://www.okanbulut.com/secondopinion/ and is tested there again
 name: Website
 on:
   push:
@@ -38,7 +38,9 @@ jobs:
         if: always()
         with:
           name: site-test
-          path: site/test-output
+          path: |
+            site/test-output
+            site/test-files
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -56,3 +58,21 @@ jobs:
     steps:
       - id: online
         uses: actions/deploy-pages@v4
+  live:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-test
+          path: site
+      - name: Test the live site in Chrome
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node site/test.mjs https://www.okanbulut.com/secondopinion/

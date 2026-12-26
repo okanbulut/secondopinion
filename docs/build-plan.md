@@ -248,7 +248,7 @@ The rules live in `inst/settings/advice_rules.csv`, one row per rule with its so
 
 ## Stage E
 
-**Built Dec 26, 2026, except for putting the website online, which waits for Okan.** All 387 test checks passed with the current version of each package.
+**Done Dec 26, 2026.** The website is at [www.okanbulut.com/secondopinion](https://www.okanbulut.com/secondopinion/). All 387 test checks passed with the current version of each package.
 
 What the website test found in Chrome, over a connection held to 25 megabits per second:
 
