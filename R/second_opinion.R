@@ -87,7 +87,7 @@ print.second_opinion <- function(x, ...) {
     cat("\n", coefficient_choices[[k]]$label, "\n", sep = "")
     for (r in results) {
       value <- if (r$status == "ok") show(r$estimate) else paste("No result:", r$message)
-      say("  ", formatC(r$engine, width = -18), value)
+      cat("  ", formatC(r$engine, width = -18), value, "\n", sep = "")
     }
     if (is.na(comparison$agree)) {
       say("Fewer than two packages gave a result, so there is no second opinion here.")
@@ -118,11 +118,13 @@ print.second_opinion <- function(x, ...) {
 
   all <- unlist(unname(x$results), recursive = FALSE)
   all <- all[!duplicated(vapply(all, `[[`, "", "engine"))]
+  all <- Filter(function(r) !is.na(r$version), all)
   cat("\n")
   say("Versions: ", list_names(vapply(all, function(r) paste(r$engine, r$version), "")), ".")
   tested <- settings_table()
-  untested <- Filter(function(r) !is.na(r$version) &&
-                       r$version != tested$tested_version[match(r$engine, tested$engine)], all)
+  untested <- Filter(function(r) {
+    r$version != tested$tested_version[match(r$engine, tested$engine)]
+  }, all)
   if (length(untested)) {
     say("We have not tested these versions: ",
         list_names(vapply(untested, function(r) paste(r$engine, r$version), "")), ".")

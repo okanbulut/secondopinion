@@ -45,6 +45,7 @@ test_that("the printed result has everything the design asks for", {
   d$item1[1:3] <- NA
   out <- paste(utils::capture.output(print(second_opinion(d, 1:6, "alpha", two))), collapse = "\n")
   expect_match(out, "psych")
+  expect_match(out, "\n  psych             0\\.[0-9]{3}\n  semTools          0\\.[0-9]{3}\n")
   expect_match(out, "3 of 300 rows")
   expect_match(out, as.character(utils::packageVersion("psych")), fixed = TRUE)
   expect_match(out, "agree")
