@@ -248,7 +248,7 @@ The rules live in `inst/settings/advice_rules.csv`, one row per rule with its so
 
 ## Stage E
 
-**Built Dec 26, 2026, except for two steps that wait for Okan:** putting the website online and comparing with published examples. All 387 test checks passed with the current version of each package.
+**Built Dec 26, 2026, except for putting the website online, which waits for Okan.** All 387 test checks passed with the current version of each package.
 
 What the website test found in Chrome, over a connection held to 25 megabits per second:
 
@@ -285,7 +285,7 @@ The app follows the design's six steps and uses only the package's own functions
 
 ### Task 11: Checks and release
 
-- [ ] Compare results with published examples. I will bring you a list to choose from.
+- [x] Compare results with [published examples](published-examples.md).
 - [x] Simulate data with known reliability and confirm the results come close.
 - [x] Add a weekly workflow that tests the newest package versions and opens a GitHub issue if anything changes.
 - [x] Write the help pages, including the debated points: the five-option cutoff, the fit cutoffs and ordinal alpha.

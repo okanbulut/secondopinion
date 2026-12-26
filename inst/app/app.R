@@ -59,6 +59,7 @@ ui <- tags$html(
     tags$script(src = "app.js")
   ),
   tags$body(tags$header(
+    tags$img(src = "logo.svg", alt = "", class = "logo"),
     tags$h1("Second Opinion"),
     tags$p("Run one reliability analysis through several R packages. See whether they agree, and why when they don't."),
     tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")

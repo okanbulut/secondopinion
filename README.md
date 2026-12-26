@@ -1,8 +1,8 @@
-# Second Opinion
+# Second Opinion <img src="man/figures/logo.png" align="right" height="139" alt="Second Opinion logo">
 
 Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It is being built as an R package (`secondopinion`) and a website that runs in the visitor's browser.
 
-The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is built. The website is not online yet, and the comparison with published examples is still to come.
+The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is built. The website is not online yet.
 
 ## Try it
 
@@ -27,4 +27,5 @@ To use the website version on your own computer, install shiny and run `secondop
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.
 - [Build plan](docs/build-plan.md): the order of work.
+- [Published examples](docs/published-examples.md): how our numbers compare with three papers.
 - [Browser test](docs/browser-test.md): results of Stage A.
