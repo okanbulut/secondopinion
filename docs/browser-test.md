@@ -37,7 +37,7 @@ SPSS files also open correctly in the browser.
 |---|---|
 | Page appears | 9 to 12 seconds |
 | All results shown | 21 to 24 seconds |
-| R packages to download | about 39 MB |
+| R packages to download | at least 40 MB, all loaded at the start |
 | Everything on the site | 108 MB, not all of it downloaded |
 | Requests to other sites | None seen |
 
