@@ -1,6 +1,6 @@
 <div id="loading" role="status">
   <p><strong>Second Opinion is getting ready.</strong></p>
-  <p>Your browser is downloading R and its packages, up to about 100 MB. This can take a minute. Your data will stay on this device.</p>
+  <p>Your browser is downloading R. The first visit can take up to a minute. Your data will stay on this device.</p>
 </div>
 <style>
   #loading {
@@ -12,6 +12,17 @@
 </style>
 <script>
   // Removes the message once the app inside the page can be used.
+  // Then downloads the statistics packages, so that they are at hand when the
+  // visitor compares. If this fails, the app downloads them itself.
+  async function download() {
+    try {
+      var files = await (await fetch("packages/list.json")).json();
+      async function next() {
+        while (files.length) await (await fetch(files.shift(), { priority: "low" })).arrayBuffer();
+      }
+      for (var i = 0; i < 4; i++) next().catch(function () {});
+    } catch (e) {}
+  }
   (function check() {
     function ready(w) {
       try {
@@ -20,7 +31,10 @@
       for (var i = 0; i < w.frames.length; i++) if (ready(w.frames[i])) return true;
       return false;
     }
-    if (ready(window)) document.getElementById("loading").remove();
+    if (ready(window)) {
+      document.getElementById("loading").remove();
+      download();
+    }
     else setTimeout(check, 250);
   })();
 </script>

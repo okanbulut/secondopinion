@@ -7,6 +7,10 @@ options(shiny.maxRequestSize = 50 * 1024^2)
 info <- engine_info()
 info <- info[info$coefficient != "omega_hierarchical", ]
 installed <- unique(info$engine[info$installed])
+
+# On the website, packages are loaded after the page opens. site/app.R sets this.
+load_packages <- getOption("secondopinion.load")
+if (is.null(load_packages)) load_packages <- function(packages, session) NULL else installed <- so$engine_names()
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha")
 
@@ -125,6 +129,9 @@ server <- function(input, output, session) {
   load <- function(path, name) {
     problem(NULL)
     result(NULL)
+    if (grepl("\\.sav$", name, ignore.case = TRUE)) {
+      tryCatch(load_packages(c("haven", "readr"), session), error = function(e) problem(conditionMessage(e)))
+    }
     d <- tryCatch(read_data(path), error = function(e) {
       problem(conditionMessage(e))
       NULL
@@ -174,6 +181,8 @@ server <- function(input, output, session) {
         if (length(input$items) < 3) stop("Choose at least 3 items.")
         if (!length(input$coefficient)) stop("Choose at least one coefficient.")
         if (sum(is.na(range)) == 1) stop("Fill in both the lowest and the highest possible answer, or neither.")
+        # The advice may use any of the packages, not only the chosen ones.
+        load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
         second_opinion(
           data(), input$items, input$coefficient, as.character(input$packages), reverse = input$reverse,
           range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)

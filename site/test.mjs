@@ -23,7 +23,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const server = http.createServer(async (q, r) => {
   let body = "";
   for await (const part of q) body += part;
-  const entry = { method: q.method, url: decodeURIComponent(q.url), body, bytes: 0 };
+  const entry = { method: q.method, url: decodeURIComponent(q.url), body, bytes: 0, from: q.headers.referer };
   requests.push(entry);
   let file = path.join("site/public", decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
@@ -49,8 +49,8 @@ if (!address) {
   address = "http://localhost:8008/";
 }
 
-const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1000, height: 900 }, acceptDownloads: true });
+// A profile on disk, so that files are cached the way they are for a visitor.
+const context = await chromium.launchPersistentContext(fs.mkdtempSync("/tmp/visitor-"), { viewport: { width: 1000, height: 900 }, acceptDownloads: true });
 const page = await context.newPage();
 const outside = new Set(), log = [];
 page.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
@@ -81,6 +81,7 @@ try {
   let { app, seconds } = await open(page);
   console.log(`First visit: ready after ${seconds.toFixed(1)} seconds, ${megabytes(0)} MB downloaded.`);
   console.log("     largest: " + [...requests].sort((a, b) => b.bytes - a.bytes).slice(0, 12).map((q) => `${path.basename(q.url)} ${(q.bytes / 1e6).toFixed(1)}`).join(", "));
+  for (const q of requests.filter((q) => /R\.wasm|data\.gz/.test(q.url))) console.log("     " + q.method, q.url, "from", q.from);
   slow = false;
 
   for (const s of expected) {
@@ -196,6 +197,6 @@ try {
   console.log(log.slice(-40).join("\n"));
   await page.screenshot({ path: shots + "failed.png", fullPage: true }).catch(() => {});
 }
-await browser.close();
+await context.close();
 server.close();
 process.exit(failures ? 1 : 0);
