@@ -1,0 +1,47 @@
+name: Browser test
+on:
+  push:
+    branches: [browser-test]
+    paths: ["spike/**", ".github/workflows/browser-test.yaml"]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: spike
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install R packages
+        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven"))' 2>&1 | tail -30
+      - name: Ordinary R
+        run: |
+          mkdir -p results
+          Rscript make_data.R
+          Rscript reference.R
+      - name: Build the site
+        run: |
+          Rscript -e 'print(shinylive::assets_info()); shinylive::export("app", "site", max_filesize = Inf)' 2>&1 | tee results/export.txt
+          { du -sh site; find site -path '*packages*' -type f -size +100k -printf '%s %p\n' | sort -rn | head -60; } | tee results/sizes.txt
+      - name: Run in Chrome
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          (python3 -m http.server 8008 -d site >/dev/null 2>&1 &)
+          sleep 2
+          node drive.mjs
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results app/*.csv app/*.sav
+          git commit -m "Browser test results" && git push || true
