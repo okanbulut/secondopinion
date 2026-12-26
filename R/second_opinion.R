@@ -8,8 +8,8 @@ coefficient_choices <- list(
 
 #' Run one reliability analysis through several packages
 #'
-#' Runs each package with its own defaults on the same complete rows and says
-#' whether the results agree. Items are treated as numbers unless you ask for
+#' Runs each package with its own defaults on the same complete rows, says
+#' whether the results agree, and explains any difference. Items are treated as numbers unless you ask for
 #' ordinal alpha or categorical omega.
 #'
 #' @inheritParams prepare_data
@@ -49,9 +49,10 @@ second_opinion <- function(data, items, coefficient = c("alpha", "omega"),
     lapply(packages[able[, k]], run_engine, coefficient = choice$coefficient,
            data = prepared$items, settings = choice$settings)
   })
+  comparisons <- lapply(results, compare_results, tolerance = tolerance)
   structure(list(
-    data = prepared, tolerance = tolerance, results = results,
-    comparisons = lapply(results, compare_results, tolerance = tolerance),
+    data = prepared, tolerance = tolerance, results = results, comparisons = comparisons,
+    explanations = lapply(comparisons, explain_differences, data = prepared$items),
     skipped = as.character(skipped)
   ), class = "second_opinion")
 }
@@ -68,8 +69,7 @@ can_run <- function(engine, choice) {
 #' @export
 print.second_opinion <- function(x, ...) {
   d <- x$data
-  digits <- max(3, ceiling(-log10(x$tolerance)) + 1)
-  show <- function(v) formatC(v, format = "f", digits = digits)
+  show <- function(v) format_value(v, x$tolerance)
   say <- function(...) cat(strwrap(paste0(...), width = 78, exdent = 2), sep = "\n")
 
   cat("Second opinion: ", length(d$items), " items, ", d$n_used, " people\n", sep = "")
@@ -98,7 +98,11 @@ print.second_opinion <- function(x, ...) {
           ". The largest gap is ", show(comparison$largest_gap), ".")
     }
     ok <- Filter(function(r) r$status == "ok", results)
-    if (length(unique(vapply(ok, `[[`, "", "definition"))) > 1) {
+    why <- x$explanations[[k]]
+    for (i in seq_len(NROW(why))) {
+      say("- ", why$engine_a[i], " and ", why$engine_b[i], ": ", why$label[i], ". ", why$sentence[i])
+    }
+    if (isTRUE(comparison$agree) && length(unique(vapply(ok, `[[`, "", "definition"))) > 1) {
       say("These packages don't define this coefficient the same way.")
     }
     shared <- intersect(vapply(ok, `[[`, "", "engine"), c("semTools", "MBESS", "coefficientalpha"))

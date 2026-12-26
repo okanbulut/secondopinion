@@ -121,6 +121,8 @@ merge_settings <- function(settings, allowed, engine) {
     }
     all[[n]] <- value
   }
+  # These two describe models for items treated as numbers.
+  if (all$items_as == "ordered") all[c("variance", "estimator")] <- NULL
   all
 }
 

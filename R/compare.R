@@ -33,7 +33,7 @@ compare_results <- function(results, tolerance = 0.01) {
   structure(list(
     agree = if (n > 1) all(pairs$agree) else NA,
     largest_gap = if (n > 1) max(pairs$gap) else NA_real_,
-    pairs = pairs, no_result = engine[!ok], tolerance = tolerance
+    pairs = pairs, no_result = engine[!ok], tolerance = tolerance, results = results
   ), class = "so_comparison")
 }
 

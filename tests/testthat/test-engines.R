@@ -11,7 +11,11 @@ test_that("psych matches direct calls", {
   o <- run("psych", "omega")
   expect_equal(o$estimate, psych::omega(d, plot = FALSE)$omega.tot, tolerance = 1e-10)
   expect_equal(o$definition, "omega_total_group_factors")
-  expect_equal(run("psych", "omega", group_factors = "1")$definition, "omega_one_factor")
+  one <- run("psych", "omega", group_factors = "1", variance = "observed")
+  expect_equal(one$definition, "omega_one_factor")
+  loadings <- psych::fa(d, 1)$loadings
+  expect_equal(one$estimate, sum(loadings)^2 / sum(stats::cor(d)), tolerance = 1e-6)
+  expect_equal(run("psych", "omega", variance = "observed")$status, "no_result")
 })
 
 test_that("semTools matches direct calls", {
@@ -172,7 +176,10 @@ test_that("every setting the table allows can be run", {
   for (i in seq_len(nrow(s))) {
     if (!engine_installed(s$engine[i])) next
     for (v in strsplit(s$allowed[i], "|", fixed = TRUE)[[1]]) {
-      r <- run_engine(s$engine[i], s$coefficient[i], example_items(), stats::setNames(list(v), s$setting[i]))
+      settings <- stats::setNames(list(v), s$setting[i])
+      # psych allows this one only with one factor.
+      if (s$engine[i] == "psych" && v == "observed") settings$group_factors <- "1"
+      r <- run_engine(s$engine[i], s$coefficient[i], example_items(), settings)
       expect_equal(r$status, "ok", info = paste(s$engine[i], s$coefficient[i], s$setting[i], v, r$message))
     }
   }

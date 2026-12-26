@@ -31,5 +31,4 @@ jobs:
         if: always()
         run: |
           R CMD INSTALL --no-docs . >/dev/null 2>&1
-          Rscript -e 'library(secondopinion); d <- read_data(system.file("extdata", "example.csv", package = "secondopinion")); print(second_opinion(d, 1:6, "alpha", c("psych", "ltm", "coefficientalpha"))); print(second_opinion(d, 1:6)); d4 <- as.data.frame(lapply(d, pmin, 4)); print(second_opinion(d4, 1:6, "categorical_omega", c("semTools", "MBESS"))); print(second_opinion(d, 1:6, "omega", c("semTools", "MBESS", "coefficientalpha")))
-          for (v in c("keep", "downweight")) print(run_engine("coefficientalpha", "omega", d, list(outliers = v))$estimate, digits = 10)'
+          Rscript .github/workflows/show-examples.R

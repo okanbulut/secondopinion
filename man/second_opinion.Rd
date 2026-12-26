@@ -38,8 +38,8 @@ is .01, and you can only make it stricter.}
 An object of class \code{second_opinion}. Print it to see the comparison.
 }
 \description{
-Runs each package with its own defaults on the same complete rows and says
-whether the results agree. Items are treated as numbers unless you ask for
+Runs each package with its own defaults on the same complete rows, says
+whether the results agree, and explains any difference. Items are treated as numbers unless you ask for
 ordinal alpha or categorical omega.
 }
 \examples{

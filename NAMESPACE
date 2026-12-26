@@ -3,6 +3,7 @@
 S3method(print,second_opinion)
 export(compare_results)
 export(engine_info)
+export(explain_differences)
 export(prepare_data)
 export(read_data)
 export(run_engine)

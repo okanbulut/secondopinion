@@ -1,0 +1,7 @@
+coefficient,setting_1,setting_2,note
+alpha,outliers,scores,coefficientalpha against a run on standardized items
+omega,outliers,variance,coefficientalpha against semTools
+omega,outliers,scores,coefficientalpha against psych with one factor
+omega,scores,variance,psych with one factor against MBESS
+omega,scores,auto_reverse,psych with one factor against packages that do not reverse items
+omega,variance,auto_reverse,packages that differ in both

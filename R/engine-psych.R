@@ -11,5 +11,14 @@ code_psych <- function(coefficient, settings) {
   if (settings$group_factors == "1") call$nfactors <- 1
   if (settings$auto_reverse == "no") call$flip <- FALSE
   if (settings$scores == "raw") call$covar <- TRUE
+  if (settings$estimator == "likelihood") call$fm <- "ml"
+  # omega.tot takes the items' unique variance away from the total variance. With
+  # one factor, omega_h is the same omega worked out from the loadings instead.
+  if (settings$variance == "observed") {
+    if (settings$group_factors != "1") {
+      return(list(quote(stop("psych works out omega this way only with one factor."))))
+    }
+    return(list(bquote(.(call)$omega_h)))
+  }
   list(bquote(.(call)$omega.tot))
 }
