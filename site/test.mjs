@@ -23,11 +23,13 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const server = http.createServer(async (q, r) => {
   let body = "";
   for await (const part of q) body += part;
-  requests.push({ method: q.method, url: decodeURIComponent(q.url), body });
+  const entry = { method: q.method, url: decodeURIComponent(q.url), body, bytes: 0 };
+  requests.push(entry);
   let file = path.join("site/public", decodeURIComponent(new URL(q.url, "http://x").pathname));
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!fs.existsSync(file)) return r.writeHead(404).end();
   const data = fs.readFileSync(file);
+  if (q.method === "GET") entry.bytes = data.length;
   r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream",
     "content-length": data.length, "cache-control": "max-age=600" });
   for (let i = 0; i < data.length; i += 65536) {
@@ -40,6 +42,7 @@ const server = http.createServer(async (q, r) => {
   }
   r.end();
 });
+const megabytes = (from) => (requests.slice(from).reduce((s, q) => s + q.bytes, 0) / 1e6).toFixed(0);
 let address = process.argv[2];
 if (!address) {
   await new Promise((f) => server.listen(8008, f));
@@ -50,7 +53,7 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1000, height: 900 }, acceptDownloads: true });
 const page = await context.newPage();
 const outside = new Set(), log = [];
-page.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(u.origin); });
+page.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
 page.on("console", (m) => log.push(m.text()));
 page.on("pageerror", (e) => log.push("ERROR " + e.message));
 
@@ -76,7 +79,8 @@ const settle = async (a) => { await a.page().waitForTimeout(700); await idle(a);
 
 try {
   let { app, seconds } = await open(page);
-  console.log(`First visit: ready after ${seconds.toFixed(1)} seconds.`);
+  console.log(`First visit: ready after ${seconds.toFixed(1)} seconds, ${megabytes(0)} MB downloaded.`);
+  console.log("     largest: " + [...requests].sort((a, b) => b.bytes - a.bytes).slice(0, 12).map((q) => `${path.basename(q.url)} ${(q.bytes / 1e6).toFixed(1)}`).join(", "));
   slow = false;
 
   for (const s of expected) {
@@ -147,10 +151,11 @@ try {
 
   // A second visit, at phone width, with the keyboard only.
   slow = true;
+  const visit = requests.length;
   const phone = await context.newPage();
   await phone.setViewportSize({ width: 375, height: 800 });
   ({ app, seconds } = await open(phone));
-  console.log(`Second visit: ready after ${seconds.toFixed(1)} seconds.`);
+  console.log(`Second visit: ready after ${seconds.toFixed(1)} seconds, ${megabytes(visit)} MB downloaded.`);
   slow = false;
   const tabTo = async (selector) => {
     for (let i = 0; i < 80; i++) {
@@ -182,7 +187,7 @@ try {
   await phone.screenshot({ path: shots + "phone.png", fullPage: true });
 
   if (!process.argv[2]) {
-    const sent = requests.filter((q) => q.method !== "GET" || q.body || /privateword/.test(q.url));
+    const sent = requests.filter((q) => !["GET", "HEAD"].includes(q.method) || q.body || /privateword/.test(q.url));
     check(sent.length === 0, `none of ${requests.length} requests carries data ${sent.map((q) => q.method + " " + q.url)}`);
   }
   check(outside.size === 0, `no other website is contacted ${[...outside]}`);
