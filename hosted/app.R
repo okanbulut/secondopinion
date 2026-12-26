@@ -1,0 +1,13 @@
+# The fast version of the website, for a server such as Posit Connect Cloud.
+# It runs the same app as the private version, but R runs on the server.
+if (FALSE) {
+  # Named here so that rsconnect lists them in manifest.json.
+  library(psych); library(GPArotation); library(ltm); library(lavaan); library(semTools)
+  library(MBESS); library(rsem); library(coefficientalpha); library(haven)
+}
+library(shiny)
+library(secondopinion)
+
+# Makes the page say that files are sent to a server.
+options(secondopinion.where = "server")
+shinyAppDir(system.file("app", package = "secondopinion"))

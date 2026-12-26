@@ -27,6 +27,7 @@ h3 { font-size: 1.0625rem; margin: 1.5rem 0 0.5rem; }
 p { margin: 0 0 0.75rem; max-width: 38rem; overflow-wrap: anywhere; }
 .logo { float: right; width: 6.5rem; margin-left: 1.25rem; }
 .private { font-weight: 700; }
+a { color: var(--ink); }
 small { font-size: 0.875rem; margin-left: 0.4rem; }
 
 .step { padding: 2rem 0; border-top: 2px solid var(--rule); }
