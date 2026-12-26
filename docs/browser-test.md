@@ -69,3 +69,12 @@ Dec 26, 2026. The same kind of test, with one made-up dataset of 400 people, 9 i
 - **OpenMx has no browser version** in the place the website gets its packages. It stays in the R package, and later in the Shiny app. The website compares CFA in lavaan and sem. sem can't treat items as ordered categories, so the website can't compare that yet.
 - **lavaan was 0.7.3 in the browser and 0.7.4 in ordinary R.** The results match.
 - **psych's parallel analysis fails in the browser** because it tries to start extra processes. The next step is to try it with one process. EFAtools' parallel analysis ran without an error, but the test did not record its answer.
+
+## Item response theory packages
+
+Dec 26, 2026. Made-up data with 600 people, 8 right or wrong items and 6 ordered items, in Chrome (R 4.6.0) and ordinary R 4.6.2.
+
+- **TAM 4.3-25, ltm 1.2.0 and eRm 1.0-10 match ordinary R** to at least 7 decimal places in Rasch, 2PL, 3PL, GRM, PCM and GPCM runs, for the models each one has.
+- **mirt did not start at first.** It loads SimDesign for one helper, and SimDesign needs qs2, which has no browser version in the library we use. `site/build.R` adds a small stand-in with that one name. We never call the function that uses it.
+- **With the stand-in, mirt 1.46.1 in the browser gives the same numbers as mirt 1.49 in ordinary R**, to the three decimals the page shows, for a 2PL, a Rasch model and a GRM.
+- **These comparisons took 3 to 9 seconds**, including the download of the packages on a fast connection. mirt, TAM and eRm are only downloaded when someone asks for them.

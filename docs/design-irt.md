@@ -107,6 +107,15 @@ Each one is a rerun with one setting matched. If no rerun closes the gap, it sta
 
 Two gaps may stay open. TAM's standard errors may have no setting that matches mirt. And for PCM on the Science items, eRm's thresholds differ from mirt's by up to .18, which I would expect from its estimation method but cannot switch off.
 
+### What building it showed
+
+- **The reason for TAM's smaller standard errors is now tested.** TAM treats each person's place on the trait as known. Working out mirt's or ltm's standard errors in that way gives TAM's numbers. On LSAT6, a slope of item 3 has .232 in mirt and .080 in TAM, and mirt's worked out TAM's way is .080. My first guess, that TAM leaves out links between estimates, gave .203, so it was wrong.
+- **Every gap in the 2PL, GRM, PCM and GPCM between mirt, TAM and ltm closes** on LSAT6, Science and 15 SAT12 items. The causes were when a package stops, the scoring method and TAM's standard errors.
+- **eRm's thresholds stay "Unexplained"** for the PCM on Science (.18). For the Rasch model on LSAT6 it agrees with mirt within .002.
+- **Items the data can't settle are tested another way than planned.** Instead of starting each package again from the other's answer, we work out the log-likelihood of both answers with the same formula. If they are less than 1.92 apart, the usual limit for a 95% interval, the page says the data can't tell which is right.
+- **Standard errors are not compared for the PCM**, and TAM's difficulties have none in the 2PL and GPCM. Packages give them on scales we can't line up.
+- **All four packages work on the website** and gave the same numbers as ordinary R. mirt needs a small stand-in for SimDesign, a package it loads for one helper we don't use, because part of SimDesign has no browser version.
+
 ## Suggestions
 
 | The data and answers | Suggestion |

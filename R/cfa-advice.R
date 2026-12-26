@@ -157,7 +157,9 @@ factor_correlations <- function(results, factors, tolerance) {
 mark_gaps <- function(values, tolerance) {
   gap <- apply(values, 1, max) - apply(values, 1, min)
   shown <- as.data.frame(apply(values, 2, format_value, tolerance = tolerance, simplify = FALSE), optional = TRUE)
-  shown$gap <- if (ncol(values) < 2) "" else ifelse(within_tolerance(gap, tolerance), "agree", "differ")
+  # A package can fail to give one of its numbers.
+  shown[!is.finite(values)] <- "none"
+  shown$gap <- if (ncol(values) < 2) "" else ifelse(!is.finite(gap), "", ifelse(within_tolerance(gap, tolerance), "agree", "differ"))
   rownames(shown) <- NULL
   shown
 }

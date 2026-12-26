@@ -87,10 +87,14 @@ why_model <- function(data, answers, best, model) {
 read_irt <- function(x) {
   p <- x$comparison$pairs
   if (!length(p)) return(NULL)
+  why <- x$explanations[x$explanations$part == "model", ]
   unsettled <- "The data can't settle it" %in% x$explanations$label
   same <- all(vapply(p, function(q) all(q$close[intersect(irt_parts$model, names(q$close))], na.rm = TRUE), NA))
   if (unsettled) list("don't rely on single items in this model", "Packages reach different answers that fit your data almost equally well.")
     else if (same) list("the packages agree about the items", NULL)
+    else if (all(why$label == "Different setting") && !anyNA(why$cause)) {
+      list("the packages agree about the items once they all search long enough", NULL)
+    }
     else list("the packages differ about the items, so look at why before you use the results", NULL)
 }
 
@@ -113,15 +117,15 @@ describe_irt <- function(x) {
       "Fewer than two packages gave a result, so there is no second opinion here."
     } else if (x$comparison$agree) {
       "The packages agree on everything they both report."
-    } else paste0("The packages differ on: ", list_names(irt_sentence(measures[!close])), "."),
+    } else paste0("The packages differ on: ", list_names(irt_sentence(measures[!close], model)), "."),
     gaps = data.frame(
       result = irt_label(measures, model),
-      gap = ifelse(is.na(gaps), "not compared", ifelse(measures == "n_parameters", format(gaps), format_value(gaps, x$tolerance))),
+      gap = ifelse(is.na(gaps), "not compared", ifelse(measures == "n_parameters", formatC(gaps, format = "d"), format_value(gaps, x$tolerance))),
       verdict = ifelse(is.na(gaps), "", ifelse(close, "agree", "differ"))
     ),
     fit = if (length(ok)) irt_fit_table(ok),
     curves = if (length(curves)) {
-      paste0("The largest gap between two packages' curves is ", format_value(max(curves), x$tolerance), " (item ",
+      paste0("The largest gap between two packages' curves is ", format_value(max(curves), x$tolerance), " (",
              names(curves)[which.max(curves)], "). A curve shows the ",
              if (model %in% binary_models) "chance of a right answer" else "expected answer, from 0 for the lowest to 1 for the highest,",
              " for trait levels from -3 to 3.")
@@ -138,13 +142,13 @@ describe_irt <- function(x) {
       if ("eRm" %in% names(ok)) {
         "eRm does not estimate how spread out the trait is. Its difficulties are compared with every slope at 1 and the average difficulty at 0."
       },
-      if (any(names(ok) != "eRm")) "Every other result is shown with the trait at an average of 0 and a spread of 1, whatever scale the package uses itself."
+      if (any(names(ok) != "eRm")) paste0(if ("eRm" %in% names(ok)) "Every other result is" else "All results are", " shown with the trait at an average of 0 and a spread of 1, whatever scale the package uses itself.")
     ),
     versions = version_lines(x$results, irt_settings_table())
   )
 }
 
-irt_sentence <- function(measures) sub("^People", "people", tolower(irt_words[measures]), ignore.case = TRUE)
+irt_sentence <- function(measures, model) tolower(irt_label(measures, model))
 irt_label <- function(measures, model) {
   words <- unname(irt_words[measures])
   if (!model %in% binary_models) words <- sub("^Difficulties", "Thresholds", words)

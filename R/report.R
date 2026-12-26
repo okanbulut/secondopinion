@@ -133,9 +133,9 @@ irt_sentence_for_paper <- function(x) {
       " and ", tolower(steps), " ", range_of(r$steps), "."
     ),
     if (length(others)) paste0(
-      " ", and_list(vapply(ok[others], who, "")),
-      if (isTRUE(x$comparison$agree)) paste0(" gave the same results within ", drop_zero(format(x$tolerance, scientific = FALSE)), ".")
-      else paste0(" gave different ", and_list(irt_sentence(differ)), ".")
+      " The same model was run with ", and_list(vapply(ok[others], who, "")), ".",
+      if (isTRUE(x$comparison$agree)) paste0(" The results agreed within ", drop_zero(format(x$tolerance, scientific = FALSE)), ".")
+      else paste0(" The packages differed on ", and_list(irt_sentence(differ, x$inputs$model)), ".")
     )
   )
 }

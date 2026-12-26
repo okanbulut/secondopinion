@@ -170,13 +170,25 @@ explain_irt_part <- function(part, a, b, pair, model, data, tolerance, rerun) {
   measures <- intersect(irt_parts[[part]], names(pair$gaps))
   open <- measures[!pair$close[measures] & !is.na(pair$close[measures])]
   main <- open[1]
-  what <- sub("^People", "people", tolower(irt_words[[main]]))
+  what <- irt_sentence(main, model)
   before <- format_value(pair$gaps[[main]], tolerance)
-  opening <- paste0(irt_words[[main]], " differ by up to ", before, ". ")
+  opening <- paste0("The largest gap in ", what, " is ", before, ". ")
 
+  follows <- function() {
+    out("Follows from the model", "model", opening, "The packages already differ on the items, and ",
+        if (part == "scores") "scores" else "standard errors", " are worked out from those.")
+  }
   if (part == "errors") {
     found <- explain_known_trait(a, b, model, data, tolerance)
     if (!is.null(found)) return(out("Different calculation", "known trait", opening, found))
+  }
+  # Guessing values are often hard to pin down, and running that model again is
+  # slow, so this comes first there.
+  if (model == "3PL") {
+    found <- explain_unsettled(a, b, pair, model, data, tolerance)
+    if (!is.null(found)) {
+      return(if (part == "model") out("The data can't settle it", "same fit", opening, found) else follows())
+    }
   }
   targets <- irt_targets(a, b, part)
   sets <- unlist(lapply(seq_along(targets), function(k) utils::combn(names(targets), k, simplify = FALSE)), recursive = FALSE)
@@ -188,7 +200,7 @@ explain_irt_part <- function(part, a, b, pair, model, data, tolerance, rerun) {
     new <- compare_irt_pair(new_a, new_b, model, tolerance)
     if (all(new$close[measures], na.rm = TRUE)) {
       return(out("Different setting", paste(set, collapse = " and "), opening, irt_contrast(a, b, set),
-                 " With ", if (length(set) > 1) "these" else "that", " matched, the largest gap in ", what, " is ",
+                 " With ", if (length(set) > 1) "these" else "that", " matched, the largest gap is ",
                  format_value(new$gaps[[main]], tolerance), "."))
     }
     left <- new
@@ -198,9 +210,7 @@ explain_irt_part <- function(part, a, b, pair, model, data, tolerance, rerun) {
     if (!is.null(found)) return(out("The data can't settle it", "same fit", opening, found))
   }
   if (part != "model" && any(!pair$close[intersect(irt_parts$model, names(pair$close))], na.rm = TRUE)) {
-    return(out("Follows from the model", "model", opening,
-               "The packages already differ on the items, and ", if (part == "scores") "scores" else "standard errors",
-               " are worked out from those."))
+    return(follows())
   }
   if ("eRm" %in% c(a$engine, b$engine)) {
     return(out("Unexplained", NA_character_, opening, "eRm uses conditional maximum likelihood, and ",
@@ -225,10 +235,11 @@ irt_contrast <- function(a, b, set) {
   able <- function(setting, value) {
     list_and(Filter(function(e) value %in% irt_allowed(e, setting), c(a$engine, b$engine)))
   }
+  both <- function(setting, value) grepl(" and ", able(setting, value))
   paste(vapply(set, function(s) switch(s,
     scoring = contrast(a, b, "scoring"),
-    stop = paste0("By default ", able("stop", "strict"), " stops once the numbers change very little. We made it keep going for longer."),
-    points = paste0("By default ", able("points", "many"), " uses fewer points to describe the trait. We gave it more.")
+    stop = paste0("By default ", able("stop", "strict"), if (both("stop", "strict")) " stop" else " stops", " once the numbers change very little. We made it keep going for longer."),
+    points = paste0("By default ", able("points", "many"), if (both("points", "many")) " use" else " uses", " fewer points to describe the trait. We gave it more.")
   ), ""), collapse = " ")
 }
 
@@ -247,7 +258,7 @@ explain_known_trait <- function(a, b, model, data, tolerance) {
   i <- which.max(abs(other$se[[part]] - tam$se[[part]]))
   show <- function(v) format_value(v[[i]], tolerance)
   paste0("TAM treats each person's place on the trait as known. ", other$engine,
-         " allows for the fact that it is estimated too, which gives larger standard errors. For item ",
+         " allows for the fact that it is estimated too, which gives larger standard errors. For ",
          names(other$slope)[i], ", ", other$engine, " gives ", show(other$se[[part]]), " and TAM gives ", show(tam$se[[part]]),
          ". Worked out TAM's way from ", other$engine, "'s results, it is ", show(known[[part]]),
          ". Report the larger ones.")
@@ -258,6 +269,9 @@ explain_known_trait <- function(a, b, model, data, tolerance) {
 same_fit <- 1.92
 
 explain_unsettled <- function(a, b, pair, model, data, tolerance) {
+  if (all(pair$close[intersect(irt_parts$model, names(pair$close))], na.rm = TRUE)) return(NULL)
+  # Nearly identical curves have other reasons.
+  if (max(pair$curves) <= 0.01) return(NULL)
   fit_a <- irt_posterior(a, model, data)$loglik
   fit_b <- irt_posterior(b, model, data)$loglik
   if (!is.finite(fit_a) || !is.finite(fit_b) || abs(fit_a - fit_b) > same_fit) return(NULL)
@@ -265,7 +279,7 @@ explain_unsettled <- function(a, b, pair, model, data, tolerance) {
   worst <- names(which.max(pair$curves))
   paste0("Both sets of results fit your data almost equally well: their log-likelihoods, worked out in the same way, are only ",
          format_value(abs(fit_a - fit_b), tolerance), " apart. So these data can't tell which is right for: ", list_names(off),
-         ". The curves differ most for item ", worst, ", by up to ", format_value(max(pair$curves), tolerance), ".")
+         ". The curves differ most for ", worst, ", by up to ", format_value(max(pair$curves), tolerance), ".")
 }
 
 list_and <- function(v) if (length(v) < 3) paste(v, collapse = " and ") else and_list(v)

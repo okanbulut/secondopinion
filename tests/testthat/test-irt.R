@@ -72,9 +72,10 @@ test_that("the 2PL agrees, and gaps in scores and standard errors are explained"
   why <- x$explanations
   tam <- why[why$part == "errors" & (why$engine_a == "TAM" | why$engine_b == "TAM"), ]
   expect_identical(tam$label, rep("Different calculation", 2))
-  expect_match(tam$sentence[1], "mirt gives 0.258 and TAM gives 0.108")
+  expect_match(tam$sentence[1], "For Q3, mirt gives 0.23. and TAM gives 0.080. Worked out TAM's way from mirt's results, it is 0.080")
   scores <- why[why$part == "scores", ]
   expect_identical(scores$cause, c("scoring", "scoring"))
+  expect_match(scores$sentence, "average of their likely trait levels .EAP., while ltm scored people by their single most likely")
   expect_match(print_text(x), "agree about the items")
 })
 
@@ -121,4 +122,10 @@ test_that("the report repeats the analysis", {
   expect_match(html, "Item response theory for 8 items")
   expect_length(gregexpr("<figure>", html)[[1]], 8)
   expect_match(report_sentence(x), "two-parameter model \\(2PL\\) was fitted to 8 items")
+})
+
+test_that("a package that leaves out a number shows none instead of a verdict", {
+  shown <- mark_gaps(cbind(a = c(1, NA), b = c(1, 2)), .01)
+  expect_identical(shown$a, c("1.000", "none"))
+  expect_identical(shown$gap, c("agree", ""))
 })

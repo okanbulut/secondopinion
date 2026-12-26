@@ -314,7 +314,17 @@ Okan approved [the design](design-factor-analysis.md) on Dec 26, 2026.
 - [x] Exploratory factor analysis in psych, factanal, lavaan and EFAtools.
 - [x] The number of factors in psych and EFAtools.
 
-Then comes the design for item response theory. The hosted Shiny app comes last.
+## Stage H: item response theory
+
+Okan approved [the design](design-irt.md) on Dec 26, 2026.
+
+- [x] Browser test of mirt, TAM, ltm and eRm.
+- [x] Rasch, 2PL and 3PL for right or wrong items, with an answer key.
+- [x] GRM, PCM and GPCM for ordered answers.
+- [x] Standard errors, scores and item curves.
+- [x] Suggestions, the report and the website.
+
+The hosted Shiny app comes last.
 
 ## Most likely to trip up a real user
 

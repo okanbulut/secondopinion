@@ -51,3 +51,12 @@ print(second_opinion_efa(hs, paste0("x", 1:9), 3, c("psych", "EFAtools", "lavaan
 print(second_opinion_efa(d4, 1:6, 2, c("psych", "lavaan", "EFAtools"), items_as = "ordered"))
 print(system.time(print(suggest_factors(hs, paste0("x", 1:9)))))
 print(system.time(print(suggest_factors(d, 1:6))))
+
+# Item response theory
+shelf <- new.env()
+data("Science", "SAT12", package = "mirt", envir = shelf)
+print(second_opinion_irt(as.data.frame(psych::lsat6), 1:5, "Rasch", c("mirt", "ltm", "eRm")))
+print(second_opinion_irt(as.data.frame(psych::lsat6), 1:5, "2PL"))
+print(second_opinion_irt(as.data.frame(shelf$Science), 1:4, "GPCM"))
+print(system.time(print(second_opinion_irt(as.data.frame(shelf$SAT12), 1:15, "3PL", c("mirt", "ltm"),
+                                           key = c(1, 4, 5, 2, 3, 1, 2, 1, 3, 1, 2, 4, 2, 1, 5)))))

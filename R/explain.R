@@ -212,6 +212,9 @@ setting_words <- list(
                varimax = "rotated with varimax, which keeps factors unrelated", none = "did not rotate the factors"),
   row_scaling = c(yes = "gave every item the same weight before rotating", no = "rotated the loadings as they were"),
   starts = c(one = "tried one starting point for the rotation", many = "tried many starting points for the rotation"),
+  scoring = c(EAP = "scored people by the average of their likely trait levels (EAP)",
+              MAP = "scored people by their single most likely trait level (MAP)",
+              WLE = "scored people by weighted likelihood (WLE)"),
   cfi = c(open = "lets CFI go above 1", capped = "never reports a CFI above 1"),
   estimator = c(minres = "used minimum residuals", likelihood = "used maximum likelihood")
 )
