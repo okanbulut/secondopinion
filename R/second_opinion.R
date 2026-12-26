@@ -3,13 +3,16 @@ coefficient_choices <- list(
   alpha = list(label = "Alpha", coefficient = "alpha", settings = list()),
   omega = list(label = "Omega", coefficient = "omega", settings = list()),
   ordinal_alpha = list(label = "Ordinal alpha", coefficient = "alpha", settings = list(items_as = "ordered")),
-  categorical_omega = list(label = "Categorical omega", coefficient = "omega", settings = list(items_as = "ordered"))
+  categorical_omega = list(label = "Categorical omega", coefficient = "omega", settings = list(items_as = "ordered")),
+  # Only psych has this one, so it is suggested but can't be compared.
+  omega_hierarchical = list(label = "Omega hierarchical", coefficient = "omega_hierarchical", settings = list())
 )
 
 #' Run one reliability analysis through several packages
 #'
 #' Runs each package with its own defaults on the same complete rows, says
-#' whether the results agree, and explains any difference. Items are treated as numbers unless you ask for
+#' whether the results agree, explains any difference and suggests a coefficient
+#' for your data. In the comparison, items are treated as numbers unless you ask for
 #' ordinal alpha or categorical omega.
 #'
 #' @inheritParams prepare_data
@@ -18,6 +21,9 @@ coefficient_choices <- list(
 #'   `"categorical_omega"`.
 #' @param packages Two or three of `"psych"`, `"semTools"`, `"MBESS"`, `"ltm"`
 #'   and `"coefficientalpha"`.
+#' @param answers Your answers to the checklist, if you have them. See
+#'   [advise()]. You can also add them later with [answer_checklist()].
+#' @param cutoffs,seed Passed to [check_one_factor()].
 #' @return An object of class `second_opinion`. Print it to see the comparison.
 #' @examples
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -28,9 +34,12 @@ coefficient_choices <- list(
 #' @export
 second_opinion <- function(data, items, coefficient = c("alpha", "omega"),
                            packages = c("psych", "semTools", "MBESS"),
-                           reverse = NULL, range = NULL, tolerance = 0.01) {
+                           reverse = NULL, range = NULL, tolerance = 0.01, answers = list(),
+                           cutoffs = list(), seed = 2026) {
+  answers <- check_answers(answers)
   check_tolerance(tolerance)
-  coefficient <- match.arg(coefficient, names(coefficient_choices), several.ok = TRUE)
+  coefficient <- match.arg(coefficient, setdiff(names(coefficient_choices), "omega_hierarchical"),
+                           several.ok = TRUE)
   packages <- unique(packages)
   for (p in packages) check_engine(p)
   if (!length(packages) %in% 2:3) stop("Choose two or three packages.", call. = FALSE)
@@ -50,7 +59,12 @@ second_opinion <- function(data, items, coefficient = c("alpha", "omega"),
            data = prepared$items, settings = choice$settings)
   })
   comparisons <- lapply(results, compare_results, tolerance = tolerance)
+  checks <- list(
+    one_factor = check_one_factor(prepared$items, has_few_options(prepared), cutoffs, seed),
+    similar_loadings = check_similar_loadings(prepared$items)
+  )
   structure(list(
+    checks = checks, advice = advise(prepared, checks, answers, tolerance),
     data = prepared, tolerance = tolerance, results = results, comparisons = comparisons,
     explanations = lapply(comparisons, explain_differences, data = prepared$items),
     skipped = as.character(skipped)
@@ -118,6 +132,11 @@ print.second_opinion <- function(x, ...) {
   if (length(x$skipped)) {
     cat("\n")
     for (s in x$skipped) say(s)
+  }
+
+  if (!is.null(x$advice)) {
+    cat("\n")
+    print(x$advice)
   }
 
   all <- unlist(unname(x$results), recursive = FALSE)

@@ -77,7 +77,7 @@ new_result <- function(engine, coefficient, definition, estimate, settings, vers
 #' Run one package
 #'
 #' @param engine Name of the package, such as `"psych"`.
-#' @param coefficient `"alpha"` or `"omega"`.
+#' @param coefficient `"alpha"`, `"omega"` or `"omega_hierarchical"` (psych only).
 #' @param data A data frame that holds only the items, with no missing values,
 #'   such as `prepare_data(...)$items`.
 #' @param settings A named list of settings to change from the package's own
@@ -129,6 +129,7 @@ merge_settings <- function(settings, allowed, engine) {
 definition_of <- function(coefficient, settings) {
   ordered <- settings$items_as == "ordered"
   if (coefficient == "alpha") return(if (ordered) "alpha_ordinal" else "alpha")
+  if (coefficient == "omega_hierarchical") return(coefficient)
   if (ordered) return("omega_categorical")
   if (settings$group_factors == "1") "omega_one_factor" else "omega_total_group_factors"
 }

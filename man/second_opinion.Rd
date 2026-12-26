@@ -11,7 +11,10 @@ second_opinion(
   packages = c("psych", "semTools", "MBESS"),
   reverse = NULL,
   range = NULL,
-  tolerance = 0.01
+  tolerance = 0.01,
+  answers = list(),
+  cutoffs = list(),
+  seed = 2026
 )
 }
 \arguments{
@@ -28,18 +31,24 @@ and \code{"coefficientalpha"}.}
 \item{reverse}{Names or column numbers of the reverse-worded items.}
 
 \item{range}{The lowest and highest possible answers, such as \code{c(1, 5)}.
-Used for reversing. If you leave it out, the lowest and highest answers
-found across all items are used.}
+Used for reversing and for counting response options. If you leave it out,
+both are based on the answers found in the data.}
 
 \item{tolerance}{The largest gap that still counts as agreement. The default
 is .01, and you can only make it stricter.}
+
+\item{answers}{Your answers to the checklist, if you have them. See
+\code{\link[=advise]{advise()}}. You can also add them later with \code{\link[=answer_checklist]{answer_checklist()}}.}
+
+\item{cutoffs, seed}{Passed to \code{\link[=check_one_factor]{check_one_factor()}}.}
 }
 \value{
 An object of class \code{second_opinion}. Print it to see the comparison.
 }
 \description{
 Runs each package with its own defaults on the same complete rows, says
-whether the results agree, and explains any difference. Items are treated as numbers unless you ask for
+whether the results agree, explains any difference and suggests a coefficient
+for your data. In the comparison, items are treated as numbers unless you ask for
 ordinal alpha or categorical omega.
 }
 \examples{

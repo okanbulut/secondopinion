@@ -9,6 +9,12 @@ psych,omega,variance,leftover,leftover|observed,,2.6.9,psych::omega help
 psych,omega,group_factors,3,1|3,nfactors,2.6.9,psych::omega help
 psych,omega,auto_reverse,yes,yes|no,flip,2.6.9,psych::omega help
 psych,omega,estimator,minres,minres|likelihood,fm,2.6.9,psych::omega help
+psych,omega_hierarchical,items_as,numbers,numbers,poly,2.6.9,psych::omega help
+psych,omega_hierarchical,scores,standardized,raw|standardized,covar,2.6.9,psych::omega help
+psych,omega_hierarchical,outliers,keep,keep,,2.6.9,psych::omega help
+psych,omega_hierarchical,group_factors,3,3,nfactors,2.6.9,psych::omega help
+psych,omega_hierarchical,auto_reverse,yes,yes|no,flip,2.6.9,psych::omega help
+psych,omega_hierarchical,estimator,minres,minres|likelihood,fm,2.6.9,psych::omega help
 semTools,alpha,items_as,numbers,numbers|ordered,ord.scale,0.5.10,semTools::compRelSEM help
 semTools,alpha,scores,raw,raw|standardized,,0.5.10,semTools::compRelSEM help
 semTools,alpha,outliers,keep,keep,,0.5.10,semTools::compRelSEM help

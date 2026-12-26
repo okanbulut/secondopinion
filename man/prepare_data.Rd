@@ -14,8 +14,8 @@ prepare_data(data, items, reverse = NULL, range = NULL)
 \item{reverse}{Names or column numbers of the reverse-worded items.}
 
 \item{range}{The lowest and highest possible answers, such as \code{c(1, 5)}.
-Used for reversing. If you leave it out, the lowest and highest answers
-found across all items are used.}
+Used for reversing and for counting response options. If you leave it out,
+both are based on the answers found in the data.}
 }
 \value{
 A list of class \code{so_data} with the prepared \code{items}, row counts,

@@ -269,9 +269,10 @@ The app follows the design's six steps and uses only the package's own functions
 - [ ] Simulate data with known reliability and confirm the results come close.
 - [ ] Add a weekly workflow that tests the newest package versions and opens a GitHub issue if anything changes.
 - [ ] Write the help pages, including the debated points: the five-option cutoff, the fit cutoffs and ordinal alpha.
-- [ ] Check the CRAN name again and prepare the submission. **You submit it, not me.**
 
-The package lists Okan's GitHub no-reply address as the contact. CRAN needs a working email address, so Okan chooses one before submission.
+**Not now:** CRAN. Okan decided on Dec 26, 2026 to keep the package on GitHub until it is fully checked. When the time comes, check the name again. Okan submits it.
+
+The package lists Okan's GitHub no-reply address as the contact. CRAN will need a working email address.
 
 **Final review.**
 

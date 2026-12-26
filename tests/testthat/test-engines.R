@@ -188,6 +188,6 @@ test_that("every setting the table allows can be run", {
 test_that("engine_info lists each package and coefficient", {
   info <- engine_info()
   expect_named(info, c("engine", "coefficient", "installed", "version", "tested_version"))
-  expect_equal(nrow(info), 9)
+  expect_equal(nrow(info), 10)
   expect_false("omega" %in% info$coefficient[info$engine == "ltm"])
 })

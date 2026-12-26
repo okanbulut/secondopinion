@@ -43,6 +43,13 @@ test_that("options and skewness are reported for each item", {
   expect_equal(p$skew, c(a = 0, b = 0, c = 0))
 })
 
+test_that("a given range counts options nobody chose", {
+  d <- small
+  d$a <- pmin(d$a, 4)
+  expect_equal(prepare_data(d, 1:3)$n_options, c(a = 4L, b = 5L, c = 5L))
+  expect_equal(prepare_data(d, 1:3, range = c(1, 5))$n_options, c(a = 5L, b = 5L, c = 5L))
+})
+
 test_that("bad items stop with a message naming the item", {
   d <- small
   d$words <- "often"

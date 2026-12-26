@@ -23,3 +23,29 @@ skip_without <- function(engine) {
 }
 
 temp_file <- function(ext) tempfile(fileext = ext)
+
+# Data whose correlations are exactly those of the given one-factor loadings.
+exact_items <- function(loadings, n = 500, seed = 1) {
+  k <- length(loadings)
+  r <- tcrossprod(loadings)
+  diag(r) <- 1
+  exact_correlations(r, n, seed)
+}
+
+exact_correlations <- function(r, n = 500, seed = 1) {
+  set.seed(seed)
+  z <- scale(matrix(stats::rnorm(n * ncol(r)), n), scale = FALSE)
+  z <- z %*% solve(chol(stats::cov(z))) %*% chol(r)
+  stats::setNames(as.data.frame(z), paste0("item", seq_len(ncol(r))))
+}
+
+two_factor_items <- function(n = 500, between = 0) {
+  r <- matrix(between, 8, 8)
+  r[1:4, 1:4] <- r[5:8, 5:8] <- .49
+  diag(r) <- 1
+  exact_correlations(r, n)
+}
+
+as_options <- function(d, breaks) {
+  as.data.frame(lapply(d, function(v) as.integer(cut(v, c(-Inf, breaks, Inf)))))
+}

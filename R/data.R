@@ -38,8 +38,8 @@ read_data <- function(path) {
 #' @param items Names or column numbers of the items. At least 3.
 #' @param reverse Names or column numbers of the reverse-worded items.
 #' @param range The lowest and highest possible answers, such as `c(1, 5)`.
-#'   Used for reversing. If you leave it out, the lowest and highest answers
-#'   found across all items are used.
+#'   Used for reversing and for counting response options. If you leave it out,
+#'   both are based on the answers found in the data.
 #' @return A list of class `so_data` with the prepared `items`, row counts,
 #'   the number of response options and skewness of each item, and items that
 #'   seem to be reversed but were not marked.
@@ -64,23 +64,17 @@ prepare_data <- function(data, items, reverse = NULL, range = NULL) {
   warn_missing_codes(x)
   warn_id_columns(x)
 
+  given <- range
+  if (!is.null(given)) check_range(x, given)
   if (length(reverse)) {
-    if (is.null(range)) {
+    if (is.null(given)) {
       range <- range(unlist(x), na.rm = TRUE)
       notes <- paste0("Reversed items were flipped using the range of answers found, ",
                       range[1], " to ", range[2], ".")
-    } else {
-      if (!is.numeric(range) || length(range) != 2 || anyNA(range) || range[1] >= range[2]) {
-        stop("`range` must be the lowest and highest possible answers, such as c(1, 5).", call. = FALSE)
-      }
-      outside <- vapply(x, function(v) any(v < range[1] | v > range[2], na.rm = TRUE), NA)
-      if (any(outside)) {
-        stop("These items have answers outside the range you gave: ",
-             list_names(items[outside]), ".", call. = FALSE)
-      }
     }
     x[reverse] <- lapply(x[reverse], function(v) sum(range) - v)
   }
+  all_items <- x
 
   keep <- stats::complete.cases(x)
   n_total <- nrow(x)
@@ -95,11 +89,30 @@ prepare_data <- function(data, items, reverse = NULL, range = NULL) {
 
   structure(list(
     items = x, n_total = n_total, n_used = nrow(x),
-    n_options = vapply(x, function(v) length(unique(v)), 1L),
+    n_options = count_options(x, given), all_items = all_items,
     skew = vapply(x, skewness, 1),
     negative_items = find_negative_items(x),
     reversed = reverse, notes = notes
   ), class = "so_data")
+}
+
+check_range <- function(x, range) {
+  if (!is.numeric(range) || length(range) != 2 || anyNA(range) || range[1] >= range[2]) {
+    stop("`range` must be the lowest and highest possible answers, such as c(1, 5).", call. = FALSE)
+  }
+  outside <- vapply(x, function(v) any(v < range[1] | v > range[2], na.rm = TRUE), NA)
+  if (any(outside)) {
+    stop("These items have answers outside the range you gave: ",
+         list_names(names(x)[outside]), ".", call. = FALSE)
+  }
+}
+
+# Options nobody chose are counted only when the range is given.
+count_options <- function(x, range) {
+  found <- vapply(x, function(v) length(unique(v)), 1L)
+  whole <- all(vapply(x, function(v) all(v == round(v)), NA))
+  if (!is.null(range) && whole) found[] <- as.integer(range[2] - range[1] + 1)
+  found
 }
 
 column_names <- function(data, columns) {

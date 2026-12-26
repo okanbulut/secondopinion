@@ -9,7 +9,7 @@ run_engine(engine, coefficient, data, settings = list())
 \arguments{
 \item{engine}{Name of the package, such as \code{"psych"}.}
 
-\item{coefficient}{\code{"alpha"} or \code{"omega"}.}
+\item{coefficient}{\code{"alpha"}, \code{"omega"} or \code{"omega_hierarchical"} (psych only).}
 
 \item{data}{A data frame that holds only the items, with no missing values,
 such as \code{prepare_data(...)$items}.}

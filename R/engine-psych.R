@@ -12,6 +12,7 @@ code_psych <- function(coefficient, settings) {
   if (settings$auto_reverse == "no") call$flip <- FALSE
   if (settings$scores == "raw") call$covar <- TRUE
   if (settings$estimator == "likelihood") call$fm <- "ml"
+  if (coefficient == "omega_hierarchical") return(list(bquote(.(call)$omega_h)))
   # omega.tot takes the items' unique variance away from the total variance. With
   # one factor, omega_h is the same omega worked out from the loadings instead.
   if (settings$variance == "observed") {
