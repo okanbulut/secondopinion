@@ -7,7 +7,7 @@ The design and build plan were approved on Dec 26, 2026. Stages A (browser test)
 ## Try it
 
 ```r
-install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven"))
+install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven", "sem", "OpenMx"))
 remotes::install_github("okanbulut/secondopinion")
 
 library(secondopinion)
@@ -22,13 +22,21 @@ To use the website version on your own computer, install shiny and run `secondop
 
 Give your `subscales` to compare each one and to get omega hierarchical from two packages. `item_statistics()` shows what each item adds.
 
+For a confirmatory factor analysis, say which items belong to each factor:
+
+```r
+second_opinion_cfa(d, factors = list(first = 1:3, second = 4:6), packages = c("lavaan", "sem", "OpenMx"))
+```
+
+The website compares lavaan and sem, because OpenMx has no browser version.
+
 `report_html()` saves a report, `report_sentence()` writes a sentence for your paper and `report_code()` gives the R code. The help page `?debated_points` lists the choices that experts disagree on.
 
 ## Documents
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.
-- [Factor analysis design](docs/design-factor-analysis.md): version 2, approved.
+- [Factor analysis design](docs/design-factor-analysis.md): version 2, approved. Confirmatory factor analysis is built, and exploratory is next.
 - [Build plan](docs/build-plan.md): the order of work.
 - [Published examples](docs/published-examples.md): how our numbers compare with three papers.
 - [Browser test](docs/browser-test.md): results of Stage A.

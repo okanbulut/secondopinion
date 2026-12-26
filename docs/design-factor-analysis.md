@@ -104,7 +104,7 @@ The fit cutoffs stay as in version 1 (CFI at least .95, RMSEA at most .06, SRMR 
 
 ### What the literature says
 
-Checked on Dec 26, 2026. I read the abstracts of these papers, and full text only where I say so, so the rules are worth your own check.
+Checked on Dec 26, 2026. I read the abstracts of these papers, not the full papers, so the rules are worth your own check.
 
 | Rule | Support | Against, or limits |
 |---|---|---|
@@ -114,7 +114,7 @@ Checked on Dec 26, 2026. I read the abstracts of these papers, and full text onl
 | Leave out RMSEA with few degrees of freedom | [Kenny et al. (2015)](https://doi.org/10.1177/0049124114543236): RMSEA too often calls a correct model poor. Shi et al. (2021): rely more on SRMR and CFI | "Few" has no agreed limit. We use 5 or fewer, the same as version 1 |
 | Cutoffs are weaker for ordered items | [Xia and Yang (2019)](https://doi.org/10.3758/s13428-018-1055-2): CFI and RMSEA look better with categorical methods than with maximum likelihood | |
 | Warn when the same people were used to build the scale | Fokkema and Greiff (2017), an editorial | I saw only the summary page |
-| Let factors correlate in EFA | Costello and Osborne (2005), read in full | |
+| Let factors correlate in EFA | Costello and Osborne (2005) | |
 
 I did not find a paper to cite for "never suggest changes to the model" in this search. That rule comes from the approved design.
 

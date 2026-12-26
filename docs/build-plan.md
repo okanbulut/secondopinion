@@ -305,7 +305,16 @@ Added on Dec 26, 2026. Okan asked to include every comparison before the hosted 
 - [x] Subscales, each with its own comparison, suggestion and sentence.
 - [x] Omega hierarchical from psych and semTools, using the subscales.
 
-Next is [factor analysis](design-factor-analysis.md), once the design is approved. The hosted Shiny app comes last.
+## Stage G: factor analysis
+
+Okan approved [the design](design-factor-analysis.md) on Dec 26, 2026.
+
+- [x] Browser test of EFAtools, sem and OpenMx.
+- [x] Confirmatory factor analysis in lavaan, sem and OpenMx, in R. lavaan and sem on the website.
+- [ ] Exploratory factor analysis in psych, factanal, lavaan and EFAtools.
+- [ ] The number of factors in psych and EFAtools.
+
+Then comes the design for item response theory. The hosted Shiny app comes last.
 
 ## Most likely to trip up a real user
 
