@@ -54,6 +54,8 @@ const context = await chromium.launchPersistentContext(fs.mkdtempSync("/tmp/visi
 const page = await context.newPage();
 const outside = new Set(), log = [];
 context.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
+// Whether the web server compresses the largest file.
+page.on("response", (r) => { if (r.url().endsWith("R.wasm")) console.log("     R.wasm: encoding", r.headers()["content-encoding"], "size", r.headers()["content-length"]); });
 page.on("console", (m) => log.push(m.text()));
 page.on("pageerror", (e) => log.push("ERROR " + e.message));
 
