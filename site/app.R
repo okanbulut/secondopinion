@@ -13,7 +13,10 @@ options(secondopinion.load = function(packages, session) {
   folder <- sub("app_[^/]*/?$", "", isolate(at$url_pathname))
   site <- paste0(isolate(at$url_protocol), "//", isolate(at$url_hostname),
                  if (nzchar(isolate(at$url_port))) paste0(":", isolate(at$url_port)), folder)
-  packages <- packages[!vapply(packages, requireNamespace, NA, quietly = TRUE)]
+  # R in the browser fetches missing packages from this address by itself. Without
+  # this line it would go to repo.r-wasm.org.
+  options(webr_pkg_repos = paste0(site, "packages"))
+  packages <- packages[!vapply(packages, function(p) nzchar(system.file(package = p)), NA)]
   # Found this way because shinylive would otherwise look for webr online.
   if (length(packages)) asNamespace("webr")$install(packages, repos = paste0(site, "packages"), quiet = TRUE)
 })

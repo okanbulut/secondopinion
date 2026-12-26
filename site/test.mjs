@@ -82,7 +82,6 @@ try {
   console.log(`First visit: ready after ${seconds.toFixed(1)} seconds, ${megabytes(0)} MB downloaded.`);
   console.log("     largest: " + [...requests].sort((a, b) => b.bytes - a.bytes).slice(0, 12).map((q) => `${path.basename(q.url)} ${(q.bytes / 1e6).toFixed(1)}`).join(", "));
   for (const q of requests.filter((q) => /R\.wasm|data\.gz/.test(q.url))) console.log("     " + q.method, q.url, "from", q.from);
-  slow = false;
 
   for (const s of expected) {
     await app.setInputFiles("#file", files + s.file);
@@ -101,8 +100,10 @@ try {
     check(JSON.stringify(values) === JSON.stringify(s.values), `${s.packages} ${s.coefficient}: ${values} (ordinary R: ${s.values})`);
     console.log(`     took ${((Date.now() - start) / 1000).toFixed(1)} seconds`);
     if (s === expected[0]) {
+      slow = false;
       for (const [q, v] of [["ordered", "yes"], ["one_thing", "yes"], ["score", "total"], ["reversed_ok", "yes"]]) await app.check(`#${q} input[value=${v}]`);
       await settle(app);
+      await app.waitForFunction(() => /Conflict|Best option/.test(document.querySelector("#advice").innerText), null, { timeout: 60e3 });
       console.log("     " + (await app.locator("#advice").innerText()).replaceAll("\n", "\n     "));
       await page.screenshot({ path: shots + "wide.png", fullPage: true });
       const text = await app.locator("#versions").innerText();

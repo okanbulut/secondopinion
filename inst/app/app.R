@@ -4,13 +4,15 @@ library(secondopinion)
 so <- asNamespace("secondopinion")
 options(shiny.maxRequestSize = 50 * 1024^2)
 
-info <- engine_info()
-info <- info[info$coefficient != "omega_hierarchical", ]
-installed <- unique(info$engine[info$installed])
-
 # On the website, packages are loaded after the page opens. site/app.R sets this.
 load_packages <- getOption("secondopinion.load")
-if (is.null(load_packages)) load_packages <- function(packages, session) NULL else installed <- so$engine_names()
+if (is.null(load_packages)) {
+  load_packages <- function(packages, session) NULL
+  info <- engine_info()
+  installed <- unique(info$engine[info$installed])
+} else {
+  installed <- so$engine_names()
+}
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha")
 

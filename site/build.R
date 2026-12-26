@@ -11,6 +11,11 @@ shinylive::export(app, "site/public", max_filesize = Inf, template_params = list
   title = "Second Opinion",
   include_before_body = paste(readLines("site/loading.html"), collapse = "\n")
 ))
+# The page asks for R early, but R's own request comes before that one is done,
+# so R would be downloaded twice.
+page <- readLines("site/public/index.html")
+cat(page, sep = "\n")
+writeLines(gsub("<link[^>]*R\\.wasm[^>]*>", "", page), "site/public/index.html")
 stopifnot(any(grepl('id="loading"', readLines("site/public/index.html"), fixed = TRUE)))
 
 # A small package library for the browser, in the layout R expects.
