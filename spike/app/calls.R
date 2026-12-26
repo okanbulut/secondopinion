@@ -32,6 +32,10 @@ calls <- list(
     MBESS::ci.reliability(d5, type = "omega", interval.type = "none")$est),
   list("MBESS", "categorical omega", function(d5, d4)
     MBESS::ci.reliability(d4, type = "categorical", interval.type = "none")$est),
+  list("MBESS", "categorical omega, lavaan attached", function(d5, d4) {
+    library(lavaan)
+    MBESS::ci.reliability(d4, type = "categorical", interval.type = "none")$est
+  }),
   list("haven", "SPSS file, sum of all answers", function(d5, d4)
     sum(as.matrix(haven::read_sav("d5.sav"))))
 )

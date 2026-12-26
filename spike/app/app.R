@@ -3,6 +3,7 @@ library(shiny)
 if (FALSE) {
   library(psych); library(GPArotation); library(ltm); library(lavaan)
   library(semTools); library(coefficientalpha); library(rsem); library(MBESS); library(haven)
+  library(readr) # the browser build of haven still needs it
 }
 source("calls.R")
 ui <- fluidPage(h1("Browser test"), verbatimTextOutput("results"))

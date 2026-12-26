@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Install R packages
-        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven"))' 2>&1 | tail -30
+        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "readr"))' 2>&1 | tail -30
       - name: Ordinary R
         run: |
           mkdir -p results
@@ -30,7 +30,7 @@ jobs:
       - name: Build the site
         run: |
           Rscript -e 'print(shinylive::assets_info()); shinylive::export("app", "site", max_filesize = Inf)' 2>&1 | tee results/export.txt
-          { du -sh site; find site -path '*packages*' -type f -size +100k -printf '%s %p\n' | sort -rn | head -60; } | tee results/sizes.txt
+          { du -sh site site/shinylive site/shinylive/webr site/shinylive/webr/packages site/shinylive/pyodide 2>/dev/null; find site -path '*packages*' -type f -size +100k -printf '%s %p\n' | sort -rn | head -60; } | tee results/sizes.txt
       - name: Run in Chrome
         run: |
           npm install --no-save playwright
