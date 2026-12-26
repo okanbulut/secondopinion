@@ -10,3 +10,20 @@ print(second_opinion(d4, 1:6, "categorical_omega", c("semTools", "MBESS")))
 yes <- list(ordered = "yes", one_thing = "yes", score = "total", reversed_ok = "yes")
 print(second_opinion(d4[-(1:12), ], 1:6, "alpha", c("psych", "ltm"), answers = yes))
 print(second_opinion(d[-(1:12), ], 1:6, "alpha", c("psych", "ltm"), answers = yes)$advice)
+
+# Published examples, for docs/published-examples.md
+shelf <- new.env()
+data("example", package = "coefficientalpha", envir = shelf)
+z <- as.data.frame(shelf$example)
+cat("\nZhang and Yuan:", dim(z), "missing", sum(is.na(z)), "\n")
+for (phi in c(0, .02, .1)) {
+  invisible(capture.output(o <- coefficientalpha::omega(z, varphi = phi, se = FALSE)))
+  cat("coefficientalpha omega, varphi", phi, ":", round(o$omega, 4), "\n")
+}
+relaxed <- c("at.ease", "calm", "confident", "content", "relaxed")
+msq <- psychTools::msqR[psychTools::msqR$time == 1, ]
+three <- c("psych", "semTools", "MBESS")
+print(second_opinion(z, names(z), c("alpha", "omega"), c("semTools", "MBESS", "coefficientalpha"), tolerance = .001))
+print(second_opinion(psych::bfi, paste0("O", 1:5), c("alpha", "omega"), three, reverse = c("O2", "O5"), range = c(1, 6)))
+print(second_opinion(msq, c("anxious", "jittery", "nervous", "tense", "upset", relaxed), c("alpha", "omega"),
+                     three, reverse = relaxed, range = c(0, 3)))

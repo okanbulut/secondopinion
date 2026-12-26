@@ -24,6 +24,7 @@ Suggests:
     ltm,
     MBESS,
     psych,
+    psychTools,
     rsem,
     semTools,
     shiny,
