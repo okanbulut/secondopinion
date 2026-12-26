@@ -204,6 +204,14 @@ If several single settings close the gap, name all of them. Do not pick one.
 
 ## Stage D
 
+**Done Dec 26, 2026.** All 332 test checks passed with the current version of each package, and the full package check had no errors or warnings.
+
+Three things were settled while building:
+
+- When the user's answers conflict with the data, the tool names no suggestion. It shows what would follow if the user is right and if the data are right.
+- `answer_checklist()` updates the advice without running the comparison again. The website will use it too.
+- Parallel analysis for ordered items uses a fast correction for the shuffled data. For 20 items it took 2 seconds instead of 20, with nearly the same cutoffs.
+
 ### Task 7: The two checks
 
 **Makes:**
