@@ -27,7 +27,7 @@ jobs:
           R CMD INSTALL .
           Rscript site/build.R
           du -sh site/public
-          grep -oE '.{300}"?R\.wasm.{200}' site/public/shinylive/load-shinylive-sw.js site/public/shinylive/shinylive.js | cut -c1-600 | head -5 || true
+          python3 -c "import re;s=open('site/public/shinylive/shinylive.js').read();[print('AT',m.start(),repr(s[max(0,m.start()-700):m.start()+500])) for m in re.finditer(r'R\.wasm',s)]"
       - name: Test it in Chrome
         run: |
           Rscript site/reference.R
