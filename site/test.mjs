@@ -53,7 +53,7 @@ if (!address) {
 const context = await chromium.launchPersistentContext(fs.mkdtempSync("/tmp/visitor-"), { viewport: { width: 1000, height: 900 }, acceptDownloads: true });
 const page = await context.newPage();
 const outside = new Set(), log = [];
-page.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
+context.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
 page.on("console", (m) => log.push(m.text()));
 page.on("pageerror", (e) => log.push("ERROR " + e.message));
 
@@ -154,6 +154,7 @@ try {
   // A second visit, at phone width, with the keyboard only.
   slow = true;
   const visit = requests.length;
+  await page.close();
   const phone = await context.newPage();
   await phone.setViewportSize({ width: 375, height: 800 });
   ({ app, seconds } = await open(phone));
@@ -196,7 +197,7 @@ try {
 } catch (e) {
   check(false, e.message);
   console.log(log.slice(-40).join("\n"));
-  await page.screenshot({ path: shots + "failed.png", fullPage: true }).catch(() => {});
+  await context.pages().at(-1)?.screenshot({ path: shots + "failed.png", fullPage: true }).catch(() => {});
 }
 await context.close();
 server.close();
