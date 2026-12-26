@@ -224,10 +224,11 @@ outlier_note <- function(data, tolerance) {
 #' Updates the suggestion without running the comparison again. In an
 #' interactive session, any question you leave out is asked.
 #'
-#' @param x The output of [second_opinion()], [second_opinion_efa()] or
-#'   [second_opinion_cfa()].
+#' @param x The output of [second_opinion()], [second_opinion_efa()],
+#'   [second_opinion_cfa()] or [second_opinion_irt()].
 #' @param ... Answers, such as `one_thing = "yes"`. See [advise()],
-#'   [second_opinion_efa()] and [second_opinion_cfa()] for the questions and choices.
+#'   [second_opinion_efa()], [second_opinion_cfa()] and [second_opinion_irt()]
+#'   for the questions and choices.
 #' @return `x` with new advice.
 #' @examplesIf all(engine_info()$installed)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -252,12 +253,14 @@ answer_checklist <- function(x, ...) {
 checklist_of <- function(x) {
   if (inherits(x, "second_opinion_cfa")) cfa_checklist
     else if (inherits(x, "second_opinion_efa")) efa_checklist
+    else if (inherits(x, "second_opinion_irt")) irt_checklist
     else checklist
 }
 
 update_advice <- function(x, answers) {
   x$advice <- if (inherits(x, "second_opinion_cfa")) advise_cfa(x, answers)
     else if (inherits(x, "second_opinion_efa")) advise_efa(x, answers)
+    else if (inherits(x, "second_opinion_irt")) advise_irt(x, answers)
     else advise(x$data, x$checks, answers, x$tolerance)
   x
 }

@@ -55,3 +55,22 @@ runs <- lapply(list(c("psych", "factanal", "lavaan"), c("psych", "lavaan", "EFAt
 counts <- paste(so$html_count(suggest_factors(d, 1:6, reverse = 2)), collapse = "")
 writeLines(sprintf('{"counts": %s, "runs": [%s]}', table_cells(counts), paste(runs, collapse = ", ")),
            file.path(out, "expected-efa.json"))
+
+# Item response models: letters with a key, then ordered answers.
+raw <- utils::read.csv(system.file("extdata", "example-test.csv", package = "secondopinion"))
+key <- strsplit("BADCABDC", "")[[1]]
+wrong <- c(A = "C", B = "D", C = "A", D = "B")
+letters_given <- as.data.frame(Map(function(v, right) ifelse(v == 1, right, wrong[[right]]), raw, key))
+names(letters_given) <- paste0("privateword", 1:8)
+write.csv(letters_given, file.path(out, "test.csv"), row.names = FALSE)
+irt <- function(file, data, items, model, packages, key = NULL, reverse = NULL) {
+  packages <- Filter(so$irt_installed, packages)
+  x <- second_opinion_irt(data, items, model, packages, key = key, reverse = reverse)
+  sprintf('{"file": "%s", "model": "%s", "names": [%s], "cells": %s}', file, model,
+          paste0('"', packages, '"', collapse = ", "), table_cells(paste(so$html_results(x), collapse = "")))
+}
+writeLines(paste0("[", paste(c(
+  irt("test.csv", letters_given, 1:8, "2PL", c("mirt", "TAM", "ltm"), key),
+  irt("test.csv", letters_given, 1:8, "Rasch", c("mirt", "eRm"), key),
+  irt("small.csv", d, 1:6, "GRM", c("mirt", "ltm"), reverse = 2)
+), collapse = ",\n"), "]"), file.path(out, "expected-irt.json"))

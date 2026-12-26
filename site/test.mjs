@@ -215,6 +215,49 @@ try {
   await settle(app);
   check((await app.locator("#advice").innerText()).includes("lets the factors correlate"), "the advice names a rotation");
   await page.screenshot({ path: shots + "efa.png", fullPage: true });
+  // Item response theory, with an answer key and then with ordered answers.
+  let file = null;
+  for (const run of JSON.parse(fs.readFileSync(files + "expected-irt.json"))) {
+    await app.check("#analysis input[value=irt]");
+    if (run.file !== file) {
+      await app.setInputFiles("#file", files + run.file);
+      await app.getByText(`${run.file} has`).waitFor({ timeout: 120e3 });
+      await settle(app);
+      await app.click("#all_items");
+      await app.fill("#key", run.file === "test.csv" ? "BADCABDC" : "");
+      if (run.file !== "test.csv") await app.check("#reverse input[value=privateword2]");
+      await app.waitForTimeout(1000);
+      await settle(app);
+      const guess = await app.locator("#model input:checked").getAttribute("value");
+      check(guess === run.model, `first model for ${run.file}: ${guess}, ${await app.locator("#model_note").innerText()}`);
+      file = run.file;
+    }
+    await app.check(`#model input[value="${run.model}"]`);
+    await settle(app);
+    for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(run.names.includes(await c.getAttribute("value")));
+    await settle(app);
+    from = Date.now();
+    await app.click("#compare");
+    await app.waitForFunction(() => document.querySelector("#problem .problem") || (document.querySelector(".irt") && !document.querySelector("#stale")?.innerText), null, { timeout: 300e3 });
+    await settle(app);
+    console.log("     " + await app.locator("#problem").innerText());
+    const cells = await app.locator(".irt tbody td").allTextContents();
+    const off = cells.map((c, i) => [c, run.cells[i]]).filter(([a, b]) => a !== b);
+    // The browser has an older mirt, so the last digit may move by one.
+    check(cells.length === run.cells.length && off.every(([a, b]) => Math.abs(a - b) < 0.0021), `${run.names} ${run.model}: ${cells.length} numbers, ${off.length} not identical ${off.slice(0, 8).join(" ")}, ${((Date.now() - from) / 1000).toFixed(1)} seconds`);
+    console.log("     " + (await app.locator(".irt dd").allInnerTexts()).join("\n     "));
+    check(await app.locator(".irt figure").count() > 0, "the item curves show");
+    await page.screenshot({ path: shots + `irt-${run.model}.png`, fullPage: true });
+  }
+  for (const [q, v] of [["right_wrong", "no"], ["guessing", "no"], ["same_weight", "no"], ["one_thing", "yes"]]) await app.check(`#irt_${q} input[value=${v}]`);
+  await settle(app);
+  await app.waitForFunction(() => /What this means:/.test(document.querySelector("#advice").innerText), null, { timeout: 60e3 });
+  check((await app.locator("#sentence").innerText()).includes("graded response"), "the sentence describes the model");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await settle(app);
+  const slim = await app.evaluate(() => document.documentElement.scrollWidth);
+  check(slim <= 375, `item response theory fits a phone (${slim})`);
+  await page.setViewportSize({ width: 1000, height: 900 });
   await app.check("#analysis input[value=reliability]");
   await app.selectOption("#n_subscales", "0");
   await settle(app);

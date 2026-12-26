@@ -1,11 +1,11 @@
 #' A sentence for your paper
 #'
 #' Reports the suggested coefficient. If there is no suggestion yet, it reports
-#' the coefficients you compared. For a factor analysis, it reports
-#' the method, the main results and whether the packages agreed.
+#' the coefficients you compared. For a factor analysis or an item response
+#' model, it reports the method, the main results and whether the packages agreed.
 #'
-#' @param x The output of [second_opinion()], [second_opinion_efa()] or
-#'   [second_opinion_cfa()].
+#' @param x The output of [second_opinion()], [second_opinion_efa()],
+#'   [second_opinion_cfa()] or [second_opinion_irt()].
 #' @return One or more sentences as text.
 #' @examplesIf all(engine_info()$installed)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -15,6 +15,7 @@
 report_sentence <- function(x) {
   if (inherits(x, "second_opinion_cfa")) return(cfa_sentence(x))
   if (inherits(x, "second_opinion_efa")) return(efa_sentence(x))
+  if (inherits(x, "second_opinion_irt")) return(irt_sentence_for_paper(x))
   # With one coefficient for each subscale, the whole scale is left out.
   parts <- vapply(names(x$subscales), function(n) paste0(n, ": ", scale_sentence(x$subscales[[n]])), "")
   only_parts <- length(parts) && identical(x$advice$answers$score, "subscales")
@@ -110,6 +111,35 @@ efa_sentence <- function(x) {
   )
 }
 
+irt_sentence_for_paper <- function(x) {
+  ok <- Filter(function(r) r$status == "ok", x$results)
+  if (!length(ok)) return("No package gave a result to report.")
+  fitted <- Filter(function(r) !is.null(r$steps), ok)
+  r <- c(fitted, ok)[[1]]
+  others <- setdiff(names(ok), r$engine)
+  who <- function(r) paste(r$engine, r$version)
+  short <- function(v) format_value(v, 0.01)
+  p <- x$comparison$pairs
+  differ <- unique(unlist(lapply(p, function(q) names(q$close)[!q$close & !is.na(q$close)])))
+  steps <- if (x$inputs$model %in% binary_models) "Difficulties" else "Thresholds"
+  range_of <- function(v) paste("ranged from", short(min(v, na.rm = TRUE)), "to", short(max(v, na.rm = TRUE)))
+  own <- !x$inputs$model %in% one_slope
+  paste0(
+    "The ", irt_names[[x$inputs$model]], " was fitted to ", length(x$data$items), " items (n = ", x$data$n_used, ") with ",
+    who(r), " in R ", getRversion(), ".",
+    if (!is.null(r$steps)) paste0(
+      " With the trait at a mean of 0 and a standard deviation of 1, ",
+      if (own) paste("slopes", range_of(r$slope)) else paste("the shared slope was", short(r$slope[1])),
+      " and ", tolower(steps), " ", range_of(r$steps), "."
+    ),
+    if (length(others)) paste0(
+      " ", and_list(vapply(ok[others], who, "")),
+      if (isTRUE(x$comparison$agree)) paste0(" gave the same results within ", drop_zero(format(x$tolerance, scientific = FALSE)), ".")
+      else paste0(" gave different ", and_list(irt_sentence(differ)), ".")
+    )
+  )
+}
+
 drop_zero <- function(v) sub("^(-?)0\\.", "\\1.", v)
 
 and_list <- function(v) {
@@ -132,11 +162,13 @@ report_code <- function(x, file = "mydata.csv") {
   i <- x$inputs
   cfa <- inherits(x, "second_opinion_cfa")
   efa <- inherits(x, "second_opinion_efa")
+  irt <- inherits(x, "second_opinion_irt")
   prepare <- list(items = if (cfa) names(x$data$items) else i$items)
   if (length(i$reverse)) prepare$reverse <- i$reverse
   if (length(i$range)) prepare$range <- i$range
   main <- c(if (cfa) i[c("factors", "packages", "items_as")]
             else if (efa) Filter(length, i[c("items", "factors", "packages", "rotation", "items_as")])
+            else if (irt) Filter(length, i[c("items", "model", "packages", "key")])
             else c(prepare["items"], i[c("coefficient", "packages")]),
             prepare[-1], list(tolerance = x$tolerance))
   if (length(x$advice$answers)) main$answers <- x$advice$answers
@@ -150,10 +182,11 @@ report_code <- function(x, file = "mydata.csv") {
     }, "")
     paste0(f, "(\n  mydata,\n", paste(lines, collapse = ",\n"), "\n)")
   }
-  runs <- if (cfa || efa) unname(x$results) else unlist(unname(x$results), recursive = FALSE)
+  runs <- if (cfa || efa || irt) unname(x$results) else unlist(unname(x$results), recursive = FALSE)
   runs <- Filter(function(r) r$status == "ok", runs)
   calls <- vapply(runs, function(r) {
-    paste0("# ", r$engine, ", ", if (cfa) "confirmatory factor analysis" else if (efa) "exploratory factor analysis" else gsub("_", " ", r$definition), "\n", r$call)
+    paste0("# ", r$engine, ", ", if (cfa) "confirmatory factor analysis" else if (efa) "exploratory factor analysis"
+           else if (irt) irt_names[[i$model]] else gsub("_", " ", r$definition), "\n", r$call)
   }, "")
   ranges <- Filter(function(i) i$ok, unlist(lapply(unname(x$intervals), `[[`, "intervals"), recursive = FALSE))
   calls <- c(calls, vapply(unname(ranges), function(i) {
@@ -163,10 +196,16 @@ report_code <- function(x, file = "mydata.csv") {
     "# Install once: remotes::install_github(\"okanbulut/secondopinion\")",
     "library(secondopinion)",
     paste0("mydata <- read_data(", deparse(file), ")"),
-    paste0("result <- ", code(if (cfa) "second_opinion_cfa" else if (efa) "second_opinion_efa" else "second_opinion", main)),
+    paste0("result <- ", code(if (cfa) "second_opinion_cfa" else if (efa) "second_opinion_efa"
+                              else if (irt) "second_opinion_irt" else "second_opinion", main)),
     "result",
     "",
     "# The call to each package, without Second Opinion doing the comparing",
+    if (length(i$key)) c(
+      paste0("key <- ", paste(deparse(unname(i$key)), collapse = "")),
+      paste0("mydata[", paste(deparse(i$items), collapse = ""), "] <- Map(function(v, right) as.numeric(toupper(trimws(v)) == toupper(right)),"),
+      paste0("  mydata[", paste(deparse(i$items), collapse = ""), "], key)")
+    ),
     paste0("items <- ", code("prepare_data", prepare), "$items"),
     "names(items) <- paste0(\"item\", seq_along(items))",
     calls, ""
@@ -193,7 +232,8 @@ report_html <- function(x, path, file = "mydata.csv") {
   body <- c(
     "<header><h1>Second Opinion</h1>",
     html_p(paste0(if (cfa) "Confirmatory factor analysis of "
-                  else if (inherits(x, "second_opinion_efa")) "Exploratory factor analysis of " else "Reliability of ", describe_size(x), ". Made on ", format(Sys.Date(), "%Y-%m-%d"), ".")),
+                  else if (inherits(x, "second_opinion_efa")) "Exploratory factor analysis of "
+                  else if (inherits(x, "second_opinion_irt")) "Item response theory for " else "Reliability of ", describe_size(x), ". Made on ", format(Sys.Date(), "%Y-%m-%d"), ".")),
     "</header><main>",
     html_p(if (cfa) paste0(names(x$inputs$factors), ": ", vapply(x$inputs$factors, list_names, ""), ".")
       else paste0("Items: ", list_names(x$inputs$items), ".")),

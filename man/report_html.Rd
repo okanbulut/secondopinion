@@ -7,8 +7,8 @@
 report_html(x, path, file = "mydata.csv")
 }
 \arguments{
-\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}}, \code{\link[=second_opinion_efa]{second_opinion_efa()}} or
-\code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
+\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}}, \code{\link[=second_opinion_efa]{second_opinion_efa()}},
+\code{\link[=second_opinion_cfa]{second_opinion_cfa()}} or \code{\link[=second_opinion_irt]{second_opinion_irt()}}.}
 
 \item{path}{Where to save the report.}
 

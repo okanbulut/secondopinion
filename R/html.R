@@ -88,6 +88,7 @@ unnamed_gap <- function(table) {
 html_results <- function(x) {
   if (inherits(x, "second_opinion_cfa")) return(html_cfa(x))
   if (inherits(x, "second_opinion_efa")) return(html_efa(x))
+  if (inherits(x, "second_opinion_irt")) return(html_irt(x))
   c(html_p(describe_data(x), "note"),
     unlist(lapply(names(x$results), function(k) html_comparison(x, k))),
     html_p(x$skipped, "note"), html_subscales(x))
@@ -158,4 +159,58 @@ html_advice <- function(a) {
 
 html_versions <- function(x) c("<footer>", html_p(if (inherits(x, "second_opinion_cfa")) describe_cfa(x)$versions
   else if (inherits(x, "second_opinion_efa")) describe_efa(x)$versions
+  else if (inherits(x, "second_opinion_irt")) describe_irt(x)$versions
   else describe_versions(x)), "</footer>")
+
+html_irt <- function(x) {
+  d <- describe_irt(x)
+  tables <- irt_tables(x)
+  own <- irt_own(x)
+  gaps <- d$gaps
+  names(gaps) <- c("Result", "Largest gap", " ")
+  heads <- c(item = "Item", step = "Threshold", result = "Result")
+  named <- function(table) {
+    table <- unnamed_gap(table)
+    at <- names(table) %in% names(heads)
+    names(table)[at] <- heads[names(table)[at]]
+    table
+  }
+  c(html_p(describe_data(x), "note"),
+    '<section class="comparison irt"><h2>', paste0("Item response theory, ", esc(irt_names[[x$inputs$model]])), "</h2>",
+    html_p(d$verdict, if (isFALSE(x$comparison$agree)) "verdict differ" else "verdict"),
+    if (NROW(d$reasons)) c("<h3>Why they differ</h3>", html_reasons(d$reasons)),
+    html_p(d$notes, "note"),
+    if (nrow(gaps)) c("<h3>Largest gaps</h3>", html_table(gaps, "Largest gaps")),
+    html_curves(x), html_p(d$curves, "note"),
+    unlist(lapply(names(tables), function(t) c(paste0("<h3>", esc(t), "</h3>"), html_table(named(tables[[t]]), t)))),
+    if (!is.null(d$fit)) c("<h3>Fit</h3>", html_table(named(d$fit), "Fit")),
+    if (!is.null(own)) c("<details><summary>What each package prints itself</summary>", html_p(own$words),
+                         html_table(named(own$table), "What each package prints itself"), "</details>"),
+    "</section>")
+}
+
+# One small picture for each item, with a line for each package. Lines on top of
+# each other mean the packages predict the same answers.
+html_curves <- function(x) {
+  ok <- Filter(function(r) r$status == "ok" && !is.null(r$steps), x$results)
+  if (!length(ok)) return(NULL)
+  trait <- seq(-3, 3, by = 0.1)
+  curves <- lapply(ok, irt_curves, model = x$inputs$model, trait = trait)
+  items <- names(ok[[1]]$slope)
+  left <- 24; width <- 130; top <- 6; height <- 80
+  line <- function(v) paste0(round(left + (trait + 3) / 6 * width, 1), ",", round(top + (1 - v) * height, 1), collapse = " ")
+  pictures <- vapply(seq_along(items), function(i) {
+    paste0(
+      '<figure><svg viewBox="0 0 160 104" role="img" aria-label="', esc(paste("Curves for", items[i])), '">',
+      '<path class="axis" d="M', left, " ", top, "V", top + height, "H", left + width, '"/>',
+      '<text x="20" y="11" text-anchor="end">1</text><text x="20" y="', top + height, '" text-anchor="end">0</text>',
+      '<text x="', left, '" y="99" text-anchor="middle">-3</text><text x="', left + width / 2, '" y="99" text-anchor="middle">0</text>',
+      '<text x="', left + width, '" y="99" text-anchor="middle">3</text>',
+      paste0('<polyline class="curve c', seq_along(ok), '" points="', vapply(curves, function(m) line(m[, i]), ""), '"/>', collapse = ""),
+      "</svg><figcaption>", esc(items[i]), "</figcaption></figure>"
+    )
+  }, "")
+  c("<h3>Item curves</h3>", '<ul class="legend">',
+    paste0('<li><svg viewBox="0 0 28 8" aria-hidden="true"><path class="curve c', seq_along(ok), '" d="M1 4H27"/></svg>', esc(names(ok)), "</li>"),
+    "</ul>", '<div class="curves">', pictures, "</div>")
+}
