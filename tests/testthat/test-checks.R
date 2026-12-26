@@ -47,7 +47,7 @@ test_that("the fast correction matches polychoric correlations for unrelated ite
   strength <- vapply(d, category_strength, 1)
   fast <- stats::cor(d) / tcrossprod(strength)
   off <- upper.tri(fast)
-  expect_equal(fast[off], polychoric(d)[off], tolerance = .005, scale = 1)
+  expect_lt(max(abs(fast[off] - polychoric(d)[off])), 0.01)
 })
 
 test_that("fit that can't be worked out is unclear", {

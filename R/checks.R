@@ -85,7 +85,7 @@ parallel_analysis <- function(data, ordered, seed) {
 # Correlation between an item's scores and the normal variable assumed to lie
 # behind them. For unrelated items, an ordinary correlation divided by the two
 # items' values is very close to their polychoric correlation, and working it out
-# this way is hundreds of times faster.
+# this way is much faster.
 category_strength <- function(v) {
   scores <- sort(unique(v))
   below <- cumsum(table(factor(v, scores))) / length(v)
