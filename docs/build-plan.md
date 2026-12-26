@@ -311,8 +311,8 @@ Okan approved [the design](design-factor-analysis.md) on Dec 26, 2026.
 
 - [x] Browser test of EFAtools, sem and OpenMx.
 - [x] Confirmatory factor analysis in lavaan, sem and OpenMx, in R. lavaan and sem on the website.
-- [ ] Exploratory factor analysis in psych, factanal, lavaan and EFAtools.
-- [ ] The number of factors in psych and EFAtools.
+- [x] Exploratory factor analysis in psych, factanal, lavaan and EFAtools.
+- [x] The number of factors in psych and EFAtools.
 
 Then comes the design for item response theory. The hosted Shiny app comes last.
 

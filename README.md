@@ -7,7 +7,7 @@ The design and build plan were approved on Dec 26, 2026. Stages A (browser test)
 ## Try it
 
 ```r
-install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven", "sem", "OpenMx"))
+install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools"))
 remotes::install_github("okanbulut/secondopinion")
 
 library(secondopinion)
@@ -21,6 +21,13 @@ The example data are made up.
 To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is at [www.okanbulut.com/secondopinion](https://www.okanbulut.com/secondopinion/).
 
 Give your `subscales` to compare each one and to get omega hierarchical from two packages. `item_statistics()` shows what each item adds.
+
+For an exploratory factor analysis, choose the number of factors. `suggest_factors()` asks psych and EFAtools for a number first:
+
+```r
+suggest_factors(d, items = 1:6)
+second_opinion_efa(d, items = 1:6, factors = 2, packages = c("psych", "factanal", "lavaan"))
+```
 
 For a confirmatory factor analysis, say which items belong to each factor:
 
@@ -36,7 +43,7 @@ The website compares lavaan and sem, because OpenMx has no browser version.
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.
-- [Factor analysis design](docs/design-factor-analysis.md): version 2, approved. Confirmatory factor analysis is built, and exploratory is next.
+- [Factor analysis design](docs/design-factor-analysis.md): version 2, approved. Built.
 - [Build plan](docs/build-plan.md): the order of work.
 - [Published examples](docs/published-examples.md): how our numbers compare with three papers.
 - [Browser test](docs/browser-test.md): results of Stage A.

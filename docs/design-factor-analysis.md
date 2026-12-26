@@ -88,6 +88,14 @@ second_opinion_cfa(mydata, factors = list(verbal = 1:4, speed = 5:8), packages =
 
 Each one is a rerun with one setting matched. If no rerun closes the gap, it stays "Unexplained".
 
+### What building it showed
+
+- **Every EFA gap we met closes.** On the nine Holzinger and Swineford items, rotation, estimation and row scaling explain every difference between psych, factanal, lavaan and EFAtools. With those matched, loadings differ by .005 at most.
+- **Fit measures are not compared for EFA.** I expected the packages to define them differently, but I did not test it.
+- **Promax is left out for now.** The packages carry it out in different ways, and I could not match them all with one setting. None of them uses it by default.
+- **Geomin is only available as lavaan's own default.** Other packages use another small constant inside it, which changes the loadings.
+- **Number of factors.** By default EFAtools keeps a factor that beats the average of random data. psych asks it to beat 95% of random data. EFAtools also uses 1000 random datasets, and psych uses 20.
+
 ## Suggestions
 
 | The data and answers | Suggestion |
