@@ -1,8 +1,24 @@
 # Second Opinion
 
-Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It will be an R package (`secondopinion`) and a website that runs in the visitor's browser.
+Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It is being built as an R package (`secondopinion`) and a website that runs in the visitor's browser.
 
-The design and build plan were approved on Dec 26, 2026. Stage A, the browser test, is done.
+The design and build plan were approved on Dec 26, 2026. Stages A (browser test) and B (comparing packages in R) are done.
+
+## Try it
+
+```r
+install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven"))
+remotes::install_github("okanbulut/secondopinion")
+
+library(secondopinion)
+d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
+second_opinion(d, items = 1:6, coefficient = "alpha",
+               packages = c("psych", "ltm", "coefficientalpha"))
+```
+
+The example data are made up.
+
+## Documents
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.

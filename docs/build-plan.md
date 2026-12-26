@@ -96,6 +96,16 @@ This is a throwaway test, kept outside the package in `spike/`.
 
 ## Stage B
 
+**Done Dec 26, 2026.** All 201 test checks passed with the current version of each package, and the full package check had no errors or warnings.
+
+Three small differences from the plan:
+
+- `coefficient` also takes `"ordinal_alpha"` and `"categorical_omega"`, so users can ask for them by name.
+- `second_opinion()` also takes `range`, the lowest and highest possible answers, for reversing items.
+- `answers` and `seed` are added in Stage D, where they are first used.
+
+The warning about too few people appears below 50. That is a starting value.
+
 ### Task 2: Package setup and data
 
 **Makes:**
@@ -188,6 +198,7 @@ If several single settings close the gap, name all of them. Do not pick one.
 ### Task 7: The two checks
 
 **Makes:**
+- `answers` and `seed` arguments for `second_opinion()`
 - `check_one_factor(data, ordered, cutoffs = list(cfi = .95, rmsea = .06, srmr = .08), seed = 2026) -> list` with `parallel`, `fit`, `result` ("yes", "no", "unclear") and `reasons`
 - `check_similar_loadings(data, cutoff = .01) -> list` with `alpha`, `omega`, `gap`, `similar`. Both values come from semTools
 
@@ -250,6 +261,8 @@ The app follows the design's six steps and uses only the package's own functions
 - [ ] Add a weekly workflow that tests the newest package versions and opens a GitHub issue if anything changes.
 - [ ] Write the help pages, including the debated points: the five-option cutoff, the fit cutoffs and ordinal alpha.
 - [ ] Check the CRAN name again and prepare the submission. **You submit it, not me.**
+
+The package lists Okan's GitHub no-reply address as the contact. CRAN needs a working email address, so Okan chooses one before submission.
 
 **Final review.**
 
