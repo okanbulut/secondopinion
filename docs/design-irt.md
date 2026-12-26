@@ -1,6 +1,6 @@
 # Second Opinion version 3 design: item response theory
 
-Dec 26, 2026. Status: **waiting for Okan's approval. No code has been written for the package.**
+Dec 26, 2026. Status: **approved by Okan on Dec 26, 2026.**
 
 Version 3 does for item response theory (IRT) what the first two versions do for reliability and factor analysis: run one model through several packages, compare the results and explain differences with tested reruns. The earlier decisions stay: agreement within .01 by default, users can only make it stricter, a first guess from the data followed by a checklist, no AI, and the same complete rows for every package.
 
