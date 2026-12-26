@@ -9,4 +9,7 @@ if (FALSE) {
 lib <- file.path(tempdir(), "lib")
 utils::untar("secondopinion.tar.gz", exdir = lib, tar = "internal")
 .libPaths(c(lib, .libPaths()))
-source(system.file("app", "app.R", package = "secondopinion"))$value
+# The name is in a variable because shinylive would otherwise see it and ask the
+# online R library for a package that isn't there.
+packed <- "secondopinion"
+source(system.file("app", "app.R", package = packed))$value
