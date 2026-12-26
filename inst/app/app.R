@@ -18,10 +18,11 @@ kinds <- c("Alpha" = "alpha", "Omega" = "omega",
 
 # The hosted version (hosted/app.R) sets this option to "server".
 where_files_go <- if (identical(getOption("secondopinion.where"), "server")) {
-  tags$p(
-    class = "private", "Your file is sent to a server to be analyzed. This app doesn't keep it. For sensitive data, use the ",
-    tags$a(href = "https://www.okanbulut.com/secondopinion/", "private version"),
-    ". It is slower, but your file never leaves your device."
+  tagList(
+    tags$p(class = "private", "Your file is sent to a server to be analyzed. This app doesn't keep it."),
+    tags$p("Want to keep your data private, or not allowed to upload it? Use the ",
+           tags$a(href = "https://www.okanbulut.com/secondopinion/", "private version", .noWS = "after"),
+           ", which runs on your own device. It can take 30 to 40 seconds to load at first, depending on your internet speed.")
   )
 } else {
   tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
