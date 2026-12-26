@@ -169,7 +169,7 @@ advice_notes <- function(data, suggestion, answers, few, tolerance) {
   }
   if ("omega_hierarchical" %in% suggestion) {
     notes <- c(notes, paste0("Omega hierarchical comes from one package, psych, so there is no second opinion yet.",
-                             if (few) " It treats the items as numbers here."))
+                             if (few) " It treats the items as numbers here."), group_factor_note(data))
   }
   if (!few && identical(answers$ordered, "yes") && any(c("alpha", "omega") %in% suggestion)) {
     notes <- c(notes, "Items with 5 or more ordered options are treated as numbers here. That is common, but experts disagree.")
@@ -178,6 +178,20 @@ advice_notes <- function(data, suggestion, answers, few, tolerance) {
     notes <- c(notes, missing_note(data, tolerance), outlier_note(data, tolerance))
   }
   notes
+}
+
+# Omega hierarchical can change a lot with the number of group factors.
+group_factor_note <- function(data) {
+  if (!engine_installed("psych")) return(NULL)
+  value <- function(n) run_engine("psych", "omega_hierarchical", data$items, list(group_factors = n))$estimate
+  values <- c(two = value("2"), three = value("3"), four = value("4"))
+  others <- values[c("two", "four")]
+  others <- others[is.finite(others)]
+  if (is.na(values[["three"]]) || !length(others)) return(NULL)
+  paste0("Omega hierarchical depends on the number of group factors. psych uses three by default, which gives ",
+         format_value(values[["three"]], 0.01), ". With ",
+         paste0(names(others), " it gives ", format_value(others, 0.01), collapse = ", and with "),
+         ". Choose the number that matches how your scale was built.")
 }
 
 missing_note <- function(data, tolerance) {

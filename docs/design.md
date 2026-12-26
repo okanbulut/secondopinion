@@ -163,7 +163,7 @@ Each answer rules out options, and the page shows what was ruled out and why. If
 
 Several rows can fit one dataset. The tool checks the number of factors first, then response options, then loadings. Missing answers and outliers add a note and never replace the main suggestion. The outlier note appears when robust and ordinary results differ by more than the tolerance on the same rows.
 
-Of the five packages, only psych works out omega hierarchical from the data alone. Version 1 shows it as "from one package, no second opinion yet".
+Of the five packages, only psych works out omega hierarchical from the data alone. Version 1 shows it as "from one package, no second opinion yet". It also shows the values for two, three and four group factors, because the number can change the result a lot.
 
 Ordinal alpha gets a standing note whenever it appears. It describes hypothetical continuous answers, and [Chalmers (2018)](https://journals.sagepub.com/doi/full/10.1177/0013164417727036) argues against using it in routine reports. [Zumbo and Kroc (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6777067) defend it, and the note cites both.
 

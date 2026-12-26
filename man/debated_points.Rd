@@ -39,6 +39,15 @@ have. Chalmers (2018) argues against routine use. Zumbo and Kroc (2019)
 defend it. Second Opinion computes it if you ask, but never suggests it.
 }
 
+\section{Group factors in omega hierarchical}{
+
+This coefficient needs a number of group factors, and the answer can change
+a lot with it. For ten anxiety items in Revelle and Condon (2019), two group
+factors give .42 and three give .62. The default in psych is three. The
+advice shows the values for two, three and four. Choose the number that
+matches how the scale was built.
+}
+
 \section{Lopsided answers and dropped rows}{
 
 The skewness limit of 2 and the 5\% limit for dropped rows are rules of
@@ -56,6 +65,9 @@ Doval, E., and others (2023). \emph{Psicothema}.
 
 Garrido, L. E., Abad, F. J., and Ponsoda, V. (2013). A new look at Horn's
 parallel analysis with ordinal variables. \emph{Psychological Methods}.
+
+Revelle, W., and Condon, D. M. (2019). Reliability from alpha to omega: A
+tutorial. \emph{Psychological Assessment}.
 
 Rhemtulla, M., Brosseau-Liard, P. E., and Savalei, V. (2012). When can
 categorical variables be treated as continuous? \emph{Psychological Methods}.

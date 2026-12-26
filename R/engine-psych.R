@@ -8,7 +8,7 @@ code_psych <- function(coefficient, settings) {
     return(list(quote(psych::alpha(items)$total$raw_alpha)))
   }
   call <- quote(psych::omega(items, plot = FALSE))
-  if (settings$group_factors == "1") call$nfactors <- 1
+  if (settings$group_factors != "3") call$nfactors <- as.numeric(settings$group_factors)
   if (settings$auto_reverse == "no") call$flip <- FALSE
   if (settings$scores == "raw") call$covar <- TRUE
   if (settings$estimator == "likelihood") call$fm <- "ml"

@@ -144,3 +144,15 @@ test_that("second_opinion gives advice, and the checklist can be answered later"
   expect_equal(z$advice$suggestion, y$advice$suggestion)
   expect_output(print(y), "Best option for your data: categorical omega")
 })
+
+test_that("a note shows how omega hierarchical changes with the number of group factors", {
+  skip_without("psych")
+  d <- prepare_data(two_factor_items(between = .3), 1:8)
+  note <- group_factor_note(d)
+  direct <- function(n) {
+    utils::capture.output(v <- suppressWarnings(suppressMessages(psych::omega(d$items, nfactors = n, plot = FALSE)$omega_h)))
+    sprintf("%.3f", v)
+  }
+  expect_match(note, paste("which gives", direct(3)), fixed = TRUE)
+  expect_match(note, paste("With two it gives", direct(2)), fixed = TRUE)
+})

@@ -22,7 +22,7 @@ In the Zhang and Yuan data, 40 of 100 rows have a missing answer and a few cases
 
 ## The one real gap
 
-The paper gets an omega hierarchical of .42 with two group factors. psych uses three unless told otherwise, and Second Opinion keeps that default, so it reports .581. On the paper's own rows, three group factors give .62. The number of group factors changes this coefficient a lot, and Second Opinion does not warn about it yet.
+The paper gets an omega hierarchical of .42 with two group factors. psych uses three unless told otherwise, and Second Opinion keeps that default, so it reports .581. On the paper's own rows, three group factors give .62. The number of group factors changes this coefficient a lot, so when Second Opinion suggests it, a note shows the values for two, three and four group factors.
 
 ## Flora's second example uses five options, not four
 

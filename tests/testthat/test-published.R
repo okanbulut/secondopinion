@@ -38,4 +38,6 @@ test_that("Revelle and Condon (2019), anxiety items: alpha .83", {
   p <- prepare_data(d[d$time == 1, ], c("anxious", "jittery", "nervous", "tense", "upset", relaxed),
                     reverse = relaxed, range = c(0, 3))
   expect_lt(max(abs(estimates(p$items, engines, "alpha", list(outliers = "keep")) - .830)), .005)
+  # The paper uses two group factors and gets an omega hierarchical of .42.
+  expect_lt(abs(estimates(p$items, "psych", "omega_hierarchical", list(group_factors = "2")) - .42), .02)
 })
