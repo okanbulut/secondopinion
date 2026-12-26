@@ -9,8 +9,8 @@ Installed assets:
 • (None)
 # A tibble: 0 × 3
 # ℹ 3 variables: version <chr>, path <chr>, is_assets_version <lgl>
-Downloading  31% ■■■■■■■■■■                        2s
-Downloading  61% ■■■■■■■■■■■■■■■■■■■               1s
+Downloading  38% ■■■■■■■■■■■■                      2s
+Downloading  78% ■■■■■■■■■■■■■■■■■■■■■■■■          1s
 Downloading 100% ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   0s
 
 ✔ Updated metadata database: 6.96 MB in 10 files.
@@ -19,33 +19,44 @@ Downloading 100% ■■■■■■■■■■■■■■■■■■■■■
 ✔ Updating metadata database ... done
 
 Warning messages:
-1: Package version mismatch for haven, ensure the versions below are compatible.
-! Installed version: 2.6.1, WebAssembly version: 2.5.5.
+1: Can't find OpenMx in Wasm binary repository: <https://repo.r-wasm.org> 
+2: Package version mismatch for future, ensure the versions below are compatible.
+! Installed version: 1.83.0, WebAssembly version: 1.76.0.
 ℹ Install a package version matching the WebAssembly version to silence this
   error. 
-2: Package version mismatch for S7, ensure the versions below are compatible.
+3: Package version mismatch for future.apply, ensure the versions below are
+compatible.
+! Installed version: 1.21.0, WebAssembly version: 1.20.2.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+4: Package version mismatch for globals, ensure the versions below are compatible.
+! Installed version: 0.21.0, WebAssembly version: 0.20.0.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+5: Package version mismatch for listenv, ensure the versions below are compatible.
+! Installed version: 1.2.0, WebAssembly version: 1.1.0.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+6: Package version mismatch for parallelly, ensure the versions below are
+compatible.
+! Installed version: 1.50.0, WebAssembly version: 1.48.0.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+7: Package version mismatch for progressr, ensure the versions below are
+compatible.
+! Installed version: 1.2.0, WebAssembly version: 1.0.0.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+8: Package version mismatch for S7, ensure the versions below are compatible.
 ! Installed version: 1.0.1, WebAssembly version: 0.2.2.
 ℹ Install a package version matching the WebAssembly version to silence this
   error. 
-3: Package version mismatch for admisc, ensure the versions below are compatible.
-! Installed version: 0.43, WebAssembly version: 0.41.
-ℹ Install a package version matching the WebAssembly version to silence this
-  error. 
-4: Package version mismatch for msm, ensure the versions below are compatible.
-! Installed version: 1.9, WebAssembly version: 1.8.2.
-ℹ Install a package version matching the WebAssembly version to silence this
-  error. 
-5: Package version mismatch for mvtnorm, ensure the versions below are compatible.
-! Installed version: 1.5-0, WebAssembly version: 1.2-4.
-ℹ Install a package version matching the WebAssembly version to silence this
-  error. 
-6: Package version mismatch for lme4, ensure the versions below are compatible.
-! Installed version: 2.1-0, WebAssembly version: 2.0-6.
-ℹ Install a package version matching the WebAssembly version to silence this
-  error. 
-7: Can't find OpenMx in Wasm binary repository: <https://repo.r-wasm.org> 
-8: Package version mismatch for RcppParallel, ensure the versions below are
+9: Package version mismatch for RcppParallel, ensure the versions below are
 compatible.
 ! Installed version: 6.2.2, WebAssembly version: 5.1.11-2.
+ℹ Install a package version matching the WebAssembly version to silence this
+  error. 
+10: Package version mismatch for lme4, ensure the versions below are compatible.
+! Installed version: 2.1-0, WebAssembly version: 2.0-6.
 ℹ Install a package version matching the WebAssembly version to silence this
   error. 

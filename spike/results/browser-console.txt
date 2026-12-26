@@ -19,3 +19,6 @@ preload echo:Type 'demo()' for some demos, 'help()' for on-line help, or
 preload echo:'help.start()' for an HTML browser interface to help.
 preload echo:Type 'q()' to quit R.
 preload echo:
+preload error:Warning in webr::install(pkg_name) :
+preload error:  Requested package OpenMx not found in webR binary repo.
+preload error:Read 3 items
