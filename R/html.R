@@ -48,6 +48,38 @@ html_cfa <- function(x) {
     }, "</section>")
 }
 
+html_efa <- function(x) {
+  d <- describe_efa(x)
+  tables <- efa_loading_tables(x)
+  between <- efa_correlation_table(x)
+  gaps <- d$gaps
+  names(gaps) <- c("Result", "Largest gap", " ")
+  c(html_p(describe_data(x), "note"),
+    '<section class="comparison efa"><h2>Exploratory factor analysis</h2>',
+    html_p(d$verdict, if (isFALSE(x$comparison$agree)) "verdict differ" else "verdict"),
+    if (NROW(d$reasons)) c("<h3>Why they differ</h3>", html_reasons(d$reasons)),
+    html_p(d$notes, "note"),
+    if (length(d$methods)) c(
+      "<h3>Methods</h3>", html_table(data.frame(Package = names(d$methods), Method = unname(d$methods)), "Methods"),
+      "<h3>Largest gaps</h3>", html_table(gaps, "Largest gaps")
+    ),
+    unlist(lapply(names(tables), function(t) {
+      table <- unnamed_gap(tables[[t]])
+      names(table)[1] <- "Item"
+      c(paste0("<h3>Standardized loadings, ", esc(t), "</h3>"), html_table(table, paste("Standardized loadings,", t)))
+    })),
+    if (!is.null(between)) {
+      names(between)[1] <- "Factors"
+      c("<h3>Correlations between factors</h3>", html_table(unnamed_gap(between), "Correlations between factors"))
+    }, "</section>")
+}
+
+html_count <- function(x) {
+  d <- describe_count(x)
+  c(html_p(d$title, "verdict"), if (!is.null(d$table)) html_table(d$table, "Suggested number of factors"),
+    html_p(d$lines, "note"))
+}
+
 unnamed_gap <- function(table) {
   names(table)[names(table) == "gap"] <- " "
   table
@@ -55,6 +87,7 @@ unnamed_gap <- function(table) {
 
 html_results <- function(x) {
   if (inherits(x, "second_opinion_cfa")) return(html_cfa(x))
+  if (inherits(x, "second_opinion_efa")) return(html_efa(x))
   c(html_p(describe_data(x), "note"),
     unlist(lapply(names(x$results), function(k) html_comparison(x, k))),
     html_p(x$skipped, "note"), html_subscales(x))
@@ -123,4 +156,6 @@ html_advice <- function(a) {
   c('<section class="advice" aria-live="polite">', paste0("<h2>", esc(d$title), "</h2>"), html_p(d$lines), "</section>")
 }
 
-html_versions <- function(x) c("<footer>", html_p(if (inherits(x, "second_opinion_cfa")) describe_cfa(x)$versions else describe_versions(x)), "</footer>")
+html_versions <- function(x) c("<footer>", html_p(if (inherits(x, "second_opinion_cfa")) describe_cfa(x)$versions
+  else if (inherits(x, "second_opinion_efa")) describe_efa(x)$versions
+  else describe_versions(x)), "</footer>")

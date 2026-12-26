@@ -22,7 +22,7 @@ dir.create(to, recursive = TRUE)
 known <- available.packages(contriburl = from, filters = list())
 known <- known[!duplicated(known[, "Package"]), ]
 needed <- c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha",
-            "sem", "haven", "readr") # the browser build of haven still needs readr
+            "sem", "EFAtools", "haven", "readr") # the browser build of haven still needs readr
 stopifnot(needed %in% known[, "Package"])
 all <- unique(c(needed, unlist(tools::package_dependencies(needed, known, recursive = TRUE))))
 all <- intersect(all, known[, "Package"])
@@ -33,6 +33,12 @@ write.dcf(known[all, fields], file.path(to, "PACKAGES"))
 saveRDS(known[all, fields], file.path(to, "PACKAGES.rds"))
 # Largest first, so that the slowest downloads start first.
 files <- files[order(-file.size(file.path(to, files)))]
+# EFAtools and what only it needs wait until someone asks for them.
+early <- tools::package_dependencies(setdiff(needed, "EFAtools"), known, recursive = TRUE)
+early <- c(setdiff(needed, "EFAtools"), unlist(early))
+late <- !sub("_.*", "", files) %in% early
+cat("Later:", files[late], round(sum(file.size(file.path(to, files[late]))) / 1e6, 1), "MB\n")
+files <- files[!late]
 writeLines(paste0("[", paste0('"', file.path("packages", place, files), '"', collapse = ",\n"), "]"),
            "site/public/packages/list.json")
 cat(length(files), "packages,", round(sum(file.size(file.path(to, files))) / 1e6), "MB\n")

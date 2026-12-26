@@ -39,5 +39,19 @@ writeLines(c("[", paste(unlist(s), collapse = ",\n"), "]"), file.path(out, "expe
 # Every cell of the tables, in the order they appear on the page.
 x <- second_opinion_cfa(d, list(`Factor 1` = 1:3, `Factor 2` = 4:6), c("lavaan", "sem"), reverse = 2)
 page <- paste(asNamespace("secondopinion")$html_results(x), collapse = "")
-cells <- gsub("</?td>", "", regmatches(page, gregexpr("<td>.*?</td>", page, perl = TRUE))[[1]])
-writeLines(sprintf('{"cells": [%s]}', paste0('"', cells, '"', collapse = ", ")), file.path(out, "expected-cfa.json"))
+table_cells <- function(page) {
+  cells <- gsub("</?td>", "", regmatches(page, gregexpr("<td>.*?</td>", page, perl = TRUE))[[1]])
+  sprintf("[%s]", paste0('"', cells, '"', collapse = ", "))
+}
+writeLines(sprintf('{"cells": %s}', table_cells(page)), file.path(out, "expected-cfa.json"))
+
+so <- asNamespace("secondopinion")
+runs <- lapply(list(c("psych", "factanal", "lavaan"), c("psych", "lavaan", "EFAtools")), function(p) {
+  p <- Filter(so$efa_installed, p)
+  x <- second_opinion_efa(d, 1:6, 2, p, reverse = 2)
+  sprintf('{"names": [%s], "cells": %s}', paste0('"', p, '"', collapse = ", "),
+          table_cells(paste(so$html_results(x), collapse = "")))
+})
+counts <- paste(so$html_count(suggest_factors(d, 1:6, reverse = 2)), collapse = "")
+writeLines(sprintf('{"counts": %s, "runs": [%s]}', table_cells(counts), paste(runs, collapse = ", ")),
+           file.path(out, "expected-efa.json"))

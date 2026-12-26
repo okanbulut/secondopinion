@@ -189,6 +189,32 @@ try {
   check(narrow <= 375, `the factor analysis fits a phone (${narrow})`);
   await page.screenshot({ path: shots + "cfa-phone.png", fullPage: true });
   await page.setViewportSize({ width: 1000, height: 900 });
+  // Exploratory, with the suggested number of factors first.
+  const efa = JSON.parse(fs.readFileSync(files + "expected-efa.json"));
+  await app.check("#analysis input[value=efa]");
+  await settle(app);
+  let from = Date.now();
+  await app.click("#suggest");
+  await app.locator("#count table").waitFor({ timeout: 300e3 });
+  await settle(app);
+  const counts = await app.locator("#count tbody td").allTextContents();
+  check(JSON.stringify(counts) === JSON.stringify(efa.counts), `suggested factors: ${counts} (ordinary R: ${efa.counts}), ${((Date.now() - from) / 1000).toFixed(1)} seconds`);
+  await app.selectOption("#n_factors", "2");
+  for (const packages of efa.runs) {
+    for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(packages.names.includes(await c.getAttribute("value")));
+    await settle(app);
+    from = Date.now();
+    await app.click("#compare");
+    await app.waitForFunction(() => document.querySelector(".efa") && !document.querySelector("#stale")?.innerText, null, { timeout: 300e3 });
+    await settle(app);
+    const cells = await app.locator(".efa tbody td").allTextContents();
+    check(JSON.stringify(cells) === JSON.stringify(packages.cells), `${packages.names}: ${cells.slice(0, 16)} (ordinary R: ${packages.cells.slice(0, 16)}), ${((Date.now() - from) / 1000).toFixed(1)} seconds`);
+    console.log("     " + (await app.locator(".efa dd").allInnerTexts()).join("\n     "));
+  }
+  for (const [q, v] of [["ordered", "no"], ["know_groups", "no"], ["related", "yes"]]) await app.check(`#efa_${q} input[value=${v}]`);
+  await settle(app);
+  check((await app.locator("#advice").innerText()).includes("lets the factors correlate"), "the advice names a rotation");
+  await page.screenshot({ path: shots + "efa.png", fullPage: true });
   await app.check("#analysis input[value=reliability]");
   await app.selectOption("#n_subscales", "0");
   await settle(app);

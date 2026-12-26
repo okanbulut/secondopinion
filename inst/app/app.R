@@ -14,6 +14,7 @@ if (is.null(load_packages)) {
   installed <- so$engine_names()
 }
 cfa_installed <- getOption("secondopinion.cfa", Filter(so$cfa_installed, names(so$cfa_engines())))
+efa_installed <- getOption("secondopinion.efa", Filter(so$efa_installed, names(so$efa_engines())))
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
            "Omega hierarchical (needs subscales)" = "omega_hierarchical")
@@ -50,6 +51,11 @@ cfa_choices <- function(items_as, selected) {
     e %in% cfa_installed && items_as %in% so$cfa_allowed(e, "items_as")
   }, NA)
   package_boxes(able, selected, cfa_installed)
+}
+
+efa_choices <- function(items_as, selected) {
+  able <- vapply(names(so$efa_engines()), function(e) e %in% efa_installed && so$efa_can(e, items_as), NA)
+  package_boxes(able, selected, efa_installed)
 }
 
 package_boxes <- function(able, selected, installed) {
@@ -106,6 +112,7 @@ ui <- tags$html(
       step(3, "Choose the analysis",
            radioButtons("analysis", "What do you want to know?", c(
              "How reliable is the scale? (reliability)" = "reliability",
+             "Which items go together? (exploratory factor analysis)" = "efa",
              "Do my groups of items fit the data? (confirmatory factor analysis)" = "cfa"
            )),
            conditionalPanel(
@@ -123,8 +130,23 @@ ui <- tags$html(
                             inline = TRUE)
              }
            ),
-           selectInput("n_subscales", "Number of subscales or factors", c("One" = "0", 2:8), selectize = FALSE),
-           uiOutput("subscale_picker")),
+           conditionalPanel(
+             "input.analysis != 'efa'",
+             selectInput("n_subscales", "Number of subscales or factors", c("One" = "0", 2:8), selectize = FALSE),
+             uiOutput("subscale_picker")
+           ),
+           conditionalPanel(
+             "input.analysis == 'efa'",
+             selectInput("n_factors", "Number of factors", 1:8, selected = 2, selectize = FALSE),
+             actionButton("suggest", "Suggest a number", class = "quiet"),
+             tags$div(id = "count_box", `aria-live` = "polite", uiOutput("count")),
+             radioButtons("rotation", "Rotation", c(
+               "Each package's own" = "own", "Oblimin in all (factors can be related)" = "oblimin",
+               "Varimax in all (factors are kept unrelated)" = "varimax"
+             )),
+             radioButtons("efa_items_as", "Treat the items as", c("Numbers" = "numbers", "Ordered categories" = "ordered"),
+                          inline = TRUE)
+           )),
       step(4, "Pick the packages",
            uiOutput("package_picker"),
            selectInput("tolerance", "Count results as the same when they are within",
@@ -148,6 +170,8 @@ ui <- tags$html(
            conditionalPanel("output.shown == 'reliability'", lapply(names(so$checklist), question)),
            conditionalPanel("output.shown == 'cfa'", lapply(names(so$cfa_checklist), question,
                                                             questions = so$cfa_checklist, prefix = "cfa_")),
+           conditionalPanel("output.shown == 'efa'", lapply(names(so$efa_checklist), question,
+                                                            questions = so$efa_checklist, prefix = "efa_")),
            uiOutput("advice")),
       tags$section(
         class = "step", tags$h2("Take it with you"),
@@ -171,6 +195,7 @@ server <- function(input, output, session) {
   result <- reactiveVal()
   used <- reactiveVal()
   item_table <- reactiveVal()
+  count <- reactiveVal()
 
   load <- function(path, name) {
     problem(NULL)
@@ -201,7 +226,8 @@ server <- function(input, output, session) {
   output$has_data <- reactive(!is.null(data()))
   output$has_result <- reactive(!is.null(result()))
   # The analysis the results on the page came from.
-  output$shown <- renderText(if (inherits(result(), "second_opinion_cfa")) "cfa" else "reliability")
+  kind <- function(x) if (inherits(x, "second_opinion_cfa")) "cfa" else if (inherits(x, "second_opinion_efa")) "efa" else "reliability"
+  output$shown <- renderText(kind(result()))
   outputOptions(output, "shown", suspendWhenHidden = FALSE)
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
   outputOptions(output, "has_result", suspendWhenHidden = FALSE)
@@ -215,6 +241,11 @@ server <- function(input, output, session) {
     if (input$analysis == "cfa") {
       now <- intersect(before, cfa_installed)
       return(cfa_choices(items_as(), if (length(now) > 1) now else cfa_installed))
+    }
+    if (input$analysis == "efa") {
+      now <- intersect(before, efa_installed)
+      return(efa_choices(input$efa_items_as, if (length(now) > 1) now
+                         else intersect(c("psych", "factanal", "lavaan"), efa_installed)))
     }
     # Coming back from the factor analysis, where fewer packages are listed.
     if (length(intersect(before, installed)) < 2) before <- NULL
@@ -252,7 +283,7 @@ server <- function(input, output, session) {
 
   settings <- reactive(list(
     file_name(), input$items, input$reverse, input$low, input$high, input$coefficient, input$packages, input$tolerance,
-    input$intervals, subscales(), input$analysis, items_as()
+    input$intervals, subscales(), input$analysis, items_as(), input$n_factors, input$rotation, input$efa_items_as
   ))
 
   observeEvent(input$compare, {
@@ -274,6 +305,14 @@ server <- function(input, output, session) {
           second_opinion_cfa(
             data(), factors, as.character(input$packages), items_as(), reverse = input$reverse,
             range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
+          )
+        } else if (input$analysis == "efa") {
+          packages <- as.character(input$packages)
+          load_packages(unique(unlist(lapply(so$efa_engines()[packages], `[[`, "needs"))), session)
+          second_opinion_efa(
+            data(), input$items, as.integer(input$n_factors), packages,
+            rotation = if (input$rotation != "own") input$rotation, items_as = input$efa_items_as,
+            reverse = input$reverse, range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
           )
         } else {
           # The advice may use any of the packages, not only the chosen ones.
@@ -297,18 +336,35 @@ server <- function(input, output, session) {
     used(settings())
     for (id in names(so$checklist)) updateRadioButtons(session, id, selected = character(0))
     for (id in names(so$cfa_checklist)) updateRadioButtons(session, paste0("cfa_", id), selected = character(0))
+    for (id in names(so$efa_checklist)) updateRadioButtons(session, paste0("efa_", id), selected = character(0))
     item_table(NULL)
     result(x)
     if (!is.null(x)) session$sendCustomMessage("show_results", TRUE)
   })
 
+  observeEvent(input$suggest, {
+    problem(NULL)
+    count(tryCatch({
+      if (length(input$items) < 4) stop("Choose at least 4 items to get a suggestion.")
+      load_packages(c("psych", "GPArotation", "EFAtools"), session)
+      suppressWarnings(suggest_factors(data(), input$items, input$reverse))
+    }, error = function(e) {
+      problem(conditionMessage(e))
+      NULL
+    }))
+    n <- if (!is.null(count())) count()$factors
+    if (length(n) && !is.na(n) && n %in% 1:8) updateSelectInput(session, "n_factors", selected = as.character(n))
+  })
+  observeEvent(list(data(), input$items, input$reverse), count(NULL), ignoreNULL = FALSE)
+  output$count <- renderUI(html(so$html_count(req(count()))))
+
   observeEvent(input$show_items, item_table(item_statistics(req(result()))))
 
   answered <- reactive({
     req(result())
-    cfa <- inherits(result(), "second_opinion_cfa")
-    ids <- names(if (cfa) so$cfa_checklist else so$checklist)
-    answers <- lapply(stats::setNames(ids, ids), function(id) input[[paste0(if (cfa) "cfa_", id)]])
+    ids <- names(so$checklist_of(result()))
+    prefix <- c(reliability = "", cfa = "cfa_", efa = "efa_")[[kind(result())]]
+    answers <- lapply(stats::setNames(ids, ids), function(id) input[[paste0(prefix, id)]])
     answers <- Filter(function(v) length(v) == 1 && nzchar(v), answers)
     so$update_advice(result(), answers)
   })

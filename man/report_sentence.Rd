@@ -7,15 +7,16 @@
 report_sentence(x)
 }
 \arguments{
-\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}} or \code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
+\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}}, \code{\link[=second_opinion_efa]{second_opinion_efa()}} or
+\code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
 }
 \value{
 One or more sentences as text.
 }
 \description{
 Reports the suggested coefficient. If there is no suggestion yet, it reports
-the coefficients you compared. For a confirmatory factor analysis, it reports
-the fit and the range of the loadings.
+the coefficients you compared. For a factor analysis, it reports
+the method, the main results and whether the packages agreed.
 }
 \examples{
 \dontshow{if (all(engine_info()$installed)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
