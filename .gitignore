@@ -1,3 +1,6 @@
 spike/site/
 spike/node_modules/
 spike/package*.json
+*.Rcheck/
+*.tar.gz
+Rplots.pdf
