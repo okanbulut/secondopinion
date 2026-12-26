@@ -28,8 +28,7 @@ irt_curves <- function(r, model, trait = seq(-3, 3, by = 0.05)) {
   curves <- vapply(irt_chances(r, model, trait), function(p) {
     drop(p %*% (seq_len(ncol(p)) - 1)) / (ncol(p) - 1)
   }, numeric(length(trait)))
-  colnames(curves) <- names(r$slope)
-  curves
+  matrix(curves, length(trait), dimnames = list(NULL, names(r$slope)))
 }
 
 irt_points <- seq(-6, 6, length.out = 241)

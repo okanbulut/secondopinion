@@ -7,7 +7,8 @@ utils::untar("secondopinion.tar.gz", exdir = lib, tar = "internal")
 
 # The packages of each analysis that the browser has. OpenMx has no browser version.
 options(secondopinion.cfa = c("lavaan", "sem"),
-        secondopinion.efa = c("psych", "factanal", "lavaan", "EFAtools"))
+        secondopinion.efa = c("psych", "factanal", "lavaan", "EFAtools"),
+        secondopinion.irt = c("mirt", "TAM", "ltm", "eRm"))
 # psych would start extra copies of R, which a browser can't do.
 options(mc.cores = 1)
 

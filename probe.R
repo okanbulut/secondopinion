@@ -1,6 +1,6 @@
 suppressPackageStartupMessages(library(secondopinion)); so <- asNamespace("secondopinion")
 show <- function(l, e) { cat("\n########", l, "\n"); t <- system.time(try(print(e)))[3]; cat("SEC", t, "\n") }
-L <- psych::lsat6; S <- as.data.frame(mirt::Science)
+L <- as.data.frame(psych::lsat6); S <- as.data.frame(mirt::Science)
 K <- as.data.frame(mirt::SAT12)[1:15]; key <- c(1,4,5,2,3,1,2,1,3,1,2,4,2,1,5)
 for (m in c("Rasch","2PL")) { r <- so$run_irt("mirt", prepare_data(L,1:5)$items, m); cat(m, r$status, r$message, "\n"); str(r[setdiff(names(r),"call")], vec.len=6) }
 r <- so$run_irt("TAM", prepare_data(S,1:4)$items, "GPCM"); str(r[-6], vec.len=8)

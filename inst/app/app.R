@@ -15,6 +15,7 @@ if (is.null(load_packages)) {
 }
 cfa_installed <- getOption("secondopinion.cfa", Filter(so$cfa_installed, names(so$cfa_engines())))
 efa_installed <- getOption("secondopinion.efa", Filter(so$efa_installed, names(so$efa_engines())))
+irt_installed <- getOption("secondopinion.irt", Filter(so$irt_installed, names(so$irt_engines())))
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
            "Omega hierarchical (needs subscales)" = "omega_hierarchical")
@@ -31,8 +32,8 @@ save_button <- function(id, label) {
   b
 }
 
-# The questions of the factor analysis have their own names on the page, because
-# both checklists ask about ordered categories.
+# The questions of the other analyses have their own names on the page, because
+# the checklists share some questions.
 question <- function(id, questions = so$checklist, prefix = "") {
   q <- questions[[id]]
   labels <- c(yes = "Yes", no = "No", not_sure = "Not sure", total = "One total score", subscales = "Subscales")
@@ -56,6 +57,11 @@ cfa_choices <- function(items_as, selected) {
 efa_choices <- function(items_as, selected) {
   able <- vapply(names(so$efa_engines()), function(e) e %in% efa_installed && so$efa_can(e, items_as), NA)
   package_boxes(able, selected, efa_installed)
+}
+
+irt_choices <- function(model, selected) {
+  able <- vapply(names(so$irt_engines()), function(e) e %in% irt_installed && so$irt_can(e, model), NA)
+  package_boxes(able, selected, irt_installed)
 }
 
 package_boxes <- function(able, selected, installed) {
@@ -88,7 +94,7 @@ ui <- tags$html(
   tags$body(tags$header(
     tags$img(src = "logo.svg", alt = "", class = "logo"),
     tags$h1("Second Opinion"),
-    tags$p("Run one reliability or factor analysis through several R packages. See whether they agree, and why when they don't."),
+    tags$p("Run one reliability analysis, factor analysis or item response model through several R packages. See whether they agree, and why when they don't."),
     tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
   ),
   tags$main(
@@ -113,7 +119,8 @@ ui <- tags$html(
            radioButtons("analysis", "What do you want to know?", c(
              "How reliable is the scale? (reliability)" = "reliability",
              "Which items go together? (exploratory factor analysis)" = "efa",
-             "Do my groups of items fit the data? (confirmatory factor analysis)" = "cfa"
+             "Do my groups of items fit the data? (confirmatory factor analysis)" = "cfa",
+             "How hard is each item, and how well does it work? (item response theory)" = "irt"
            )),
            conditionalPanel(
              "input.analysis == 'reliability'",
@@ -131,7 +138,7 @@ ui <- tags$html(
              }
            ),
            conditionalPanel(
-             "input.analysis != 'efa'",
+             "input.analysis == 'reliability' || input.analysis == 'cfa'",
              selectInput("n_subscales", "Number of subscales or factors", c("One" = "0", 2:8), selectize = FALSE),
              uiOutput("subscale_picker")
            ),
@@ -146,6 +153,20 @@ ui <- tags$html(
              )),
              radioButtons("efa_items_as", "Treat the items as", c("Numbers" = "numbers", "Ordered categories" = "ordered"),
                           inline = TRUE)
+           ),
+           conditionalPanel(
+             "input.analysis == 'irt'",
+             textInput("key", "Answer key, if the items are not scored yet", placeholder = "B, A, D, C"),
+             tags$p("Give one right answer for each item, in the order of the list above. Leave this empty if the items are already scored as 0 and 1, or are ratings."),
+             uiOutput("model_note"),
+             radioButtons("model", "Model", c(
+               "Rasch: right or wrong items that all count the same" = "Rasch",
+               "2PL: right or wrong items, some better than others" = "2PL",
+               "3PL: like the 2PL, with guessing" = "3PL",
+               "GRM: ordered answers (graded response)" = "GRM",
+               "PCM: ordered answers, every item counts the same (partial credit)" = "PCM",
+               "GPCM: ordered answers, some items better than others (generalized partial credit)" = "GPCM"
+             ), selected = "2PL")
            )),
       step(4, "Pick the packages",
            uiOutput("package_picker"),
@@ -172,6 +193,8 @@ ui <- tags$html(
                                                             questions = so$cfa_checklist, prefix = "cfa_")),
            conditionalPanel("output.shown == 'efa'", lapply(names(so$efa_checklist), question,
                                                             questions = so$efa_checklist, prefix = "efa_")),
+           conditionalPanel("output.shown == 'irt'", lapply(names(so$irt_checklist), question,
+                                                            questions = so$irt_checklist, prefix = "irt_")),
            uiOutput("advice")),
       tags$section(
         class = "step", tags$h2("Take it with you"),
@@ -226,7 +249,8 @@ server <- function(input, output, session) {
   output$has_data <- reactive(!is.null(data()))
   output$has_result <- reactive(!is.null(result()))
   # The analysis the results on the page came from.
-  kind <- function(x) if (inherits(x, "second_opinion_cfa")) "cfa" else if (inherits(x, "second_opinion_efa")) "efa" else "reliability"
+  kind <- function(x) if (inherits(x, "second_opinion_cfa")) "cfa" else if (inherits(x, "second_opinion_efa")) "efa"
+    else if (inherits(x, "second_opinion_irt")) "irt" else "reliability"
   output$shown <- renderText(kind(result()))
   outputOptions(output, "shown", suspendWhenHidden = FALSE)
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
@@ -247,7 +271,12 @@ server <- function(input, output, session) {
       return(efa_choices(input$efa_items_as, if (length(now) > 1) now
                          else intersect(c("psych", "factanal", "lavaan"), efa_installed)))
     }
-    # Coming back from the factor analysis, where fewer packages are listed.
+    if (input$analysis == "irt") {
+      able <- Filter(function(e) so$irt_can(e, input$model), irt_installed)
+      now <- intersect(before, able)
+      return(irt_choices(input$model, if (length(now) > 1) now else utils::head(able, 3)))
+    }
+    # Coming back from another analysis, where fewer packages are listed.
     if (length(intersect(before, installed)) < 2) before <- NULL
     if (is.null(before)) before <- intersect(c("psych", "semTools", "coefficientalpha"), installed)
     package_choices(input$coefficient, before)
@@ -281,9 +310,35 @@ server <- function(input, output, session) {
     stats::setNames(lapply(seq_len(n), function(i) input$items[chosen == i]), paste(word(), seq_len(n)))
   })
 
+  # Answers can be split by commas, semicolons or spaces, or run together as in BADC.
+  answer_key <- reactive({
+    key <- trimws(if (is.null(input$key)) "" else input$key)
+    if (!nzchar(key)) return()
+    parts <- strsplit(key, "[,;[:space:]]+")[[1]]
+    if (length(parts) == 1 && nchar(key) == length(input$items)) strsplit(key, "")[[1]] else parts
+  })
+  # The first guess from the data. It changes the choice only when the guess changes.
+  guess <- reactive({
+    if (!identical(input$analysis, "irt") || length(input$items) < 3) return()
+    tryCatch(suppressWarnings({
+      d <- if (is.null(answer_key())) data() else so$score_answers(data(), input$items, answer_key())
+      p <- prepare_data(d, input$items)
+      list(model = so$guess_model(p), binary = so$is_binary(p), people = p$n_used)
+    }), error = function(e) NULL)
+  })
+  observeEvent(guess(), updateRadioButtons(session, "model", selected = guess()$model))
+  output$model_note <- renderUI({
+    g <- req(guess())
+    tags$p(role = "status", paste0(
+      "First suggestion: ", g$model, ". These items have ", if (g$binary) "two" else "more than two", " different answers, and ",
+      g$people, " people answered them all."
+    ))
+  })
+
   settings <- reactive(list(
     file_name(), input$items, input$reverse, input$low, input$high, input$coefficient, input$packages, input$tolerance,
-    input$intervals, subscales(), input$analysis, items_as(), input$n_factors, input$rotation, input$efa_items_as
+    input$intervals, subscales(), input$analysis, items_as(), input$n_factors, input$rotation, input$efa_items_as,
+    input$key, input$model
   ))
 
   observeEvent(input$compare, {
@@ -314,6 +369,12 @@ server <- function(input, output, session) {
             rotation = if (input$rotation != "own") input$rotation, items_as = input$efa_items_as,
             reverse = input$reverse, range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
           )
+        } else if (input$analysis == "irt") {
+          load_packages(as.character(input$packages), session)
+          second_opinion_irt(
+            data(), input$items, input$model, as.character(input$packages), key = answer_key(),
+            reverse = input$reverse, range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
+          )
         } else {
           # The advice may use any of the packages, not only the chosen ones.
           load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
@@ -337,6 +398,7 @@ server <- function(input, output, session) {
     for (id in names(so$checklist)) updateRadioButtons(session, id, selected = character(0))
     for (id in names(so$cfa_checklist)) updateRadioButtons(session, paste0("cfa_", id), selected = character(0))
     for (id in names(so$efa_checklist)) updateRadioButtons(session, paste0("efa_", id), selected = character(0))
+    for (id in names(so$irt_checklist)) updateRadioButtons(session, paste0("irt_", id), selected = character(0))
     item_table(NULL)
     result(x)
     if (!is.null(x)) session$sendCustomMessage("show_results", TRUE)
@@ -363,7 +425,7 @@ server <- function(input, output, session) {
   answered <- reactive({
     req(result())
     ids <- names(so$checklist_of(result()))
-    prefix <- c(reliability = "", cfa = "cfa_", efa = "efa_")[[kind(result())]]
+    prefix <- c(reliability = "", cfa = "cfa_", efa = "efa_", irt = "irt_")[[kind(result())]]
     answers <- lapply(stats::setNames(ids, ids), function(id) input[[paste0(prefix, id)]])
     answers <- Filter(function(v) length(v) == 1 && nzchar(v), answers)
     so$update_advice(result(), answers)
