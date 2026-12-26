@@ -81,10 +81,12 @@ Definitions: `alpha`, `alpha_ordinal`, `omega_one_factor`, `omega_categorical`, 
 
 This is a throwaway test, kept outside the package in `spike/`.
 
-- [ ] Write `spike/reference.R`. It makes one fixed dataset (300 people, 6 items, 5 options, seed 2026) and saves alpha and omega from each package in ordinary R.
-- [ ] Write a small shinylive app that loads each package, runs the same calls and shows value, load time and download size.
-- [ ] Run both in GitHub Actions and open the app in headless Chrome.
-- [ ] Write `docs/browser-test.md` with one row per package and coefficient.
+**Done Dec 26, 2026.** All five packages passed. See [the results](browser-test.md).
+
+- [x] Write `spike/reference.R`. It makes one fixed dataset (300 people, 6 items, 5 options, seed 2026) and saves alpha and omega from each package in ordinary R.
+- [x] Write a small shinylive app that loads each package, runs the same calls and shows value, load time and download size.
+- [x] Run both in GitHub Actions and open the app in headless Chrome.
+- [x] Write `docs/browser-test.md` with one row per package and coefficient.
 
 **A package passes** if its value matches ordinary R within 1e-6. Under the design, a package that fails stays in the R package and leaves the website.
 
@@ -126,7 +128,8 @@ This is a throwaway test, kept outside the package in `spike/`.
 
 **Tests:**
 - Each connector matches a direct call to its package within 1e-10
-- Alpha for a 3-item dataset worked out by hand matches in all five packages, with outliers kept
+- Alpha for a 3-item dataset worked out by hand matches in all five packages within 1e-6, with outliers kept
+- MBESS categorical omega works when lavaan is not attached, and leaves the user's attached packages as they were
 - A model that does not converge gives `status = "no_result"` and a message, not an error
 - Every default in `settings.csv` matches what the installed package does
 - Ordinal alpha is never returned unless asked for
@@ -236,6 +239,8 @@ The app follows the design's six steps and uses only the package's own functions
 - Packages that can't compute the chosen coefficient are greyed out
 - During that test, the browser sends no request containing data
 - Every step works by keyboard and at phone width
+- A loading message shows until the app is ready, and the first visit is timed over a normal connection
+- The page shows the package versions it uses
 - A 5 MB file, an empty file and a file with a wrong extension each give a clear message or a result
 
 ### Task 11: Checks and release
@@ -259,7 +264,3 @@ The app follows the design's six steps and uses only the package's own functions
 | Very few people, such as 30 | Results are shown with a warning that they are unstable | Task 5 |
 
 Each of these gets a test in the task named.
-
-## What I need before Stage A
-
-This project's workspace can't reach CRAN or the webR package site. I can still build and test through GitHub Actions in this repository, but each run is slower to give an answer. To speed it up, add an environment that allows `cran.r-project.org`, `repo.r-wasm.org` and `r-universe.dev` with its subdomains. This is optional.

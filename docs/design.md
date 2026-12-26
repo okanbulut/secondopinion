@@ -276,4 +276,4 @@ The same engine can later run across many public datasets to show how often pack
 - [ ] Okan's own read of the suggestion rules against the full papers
 - [x] Confirm that secondopinion is free on CRAN (not in the list on Dec 26, 2026; check again before submitting)
 - [x] Find a coefficientalpha browser build
-- [ ] Test all five packages in a browser
+- [x] Test all five packages in a browser ([all passed](browser-test.md))
