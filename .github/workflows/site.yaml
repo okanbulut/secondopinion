@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Install R packages
-        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "readr", "sem"))' 2>&1 | tail -20
+        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "readr"))' 2>&1 | tail -20
       - name: Build the site
         run: |
           R CMD INSTALL .

@@ -187,17 +187,13 @@ print.so_advice <- function(x, ...) {
   d <- describe_advice(x)
   say(d$title)
   for (line in d$lines) say(line)
-  print_open_questions(checklist, x$answers)
-  invisible(x)
-}
-
-print_open_questions <- function(questions, answers) {
-  open <- setdiff(names(questions), names(answers))
+  open <- setdiff(names(checklist), names(x$answers))
   if (length(open)) {
     cat("\nConfirm a few things with answer_checklist() to get your final answer:\n")
     for (n in open) {
-      say("- ", questions[[n]]$question, " ", n, " = ",
-          paste0('"', questions[[n]]$choices, '"', collapse = " or "))
+      say("- ", checklist[[n]]$question, " ", n, " = ",
+          paste0('"', checklist[[n]]$choices, '"', collapse = " or "))
     }
   }
+  invisible(x)
 }

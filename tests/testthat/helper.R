@@ -49,5 +49,3 @@ two_factor_items <- function(n = 500, between = 0) {
 as_options <- function(d, breaks) {
   as.data.frame(lapply(d, function(v) as.integer(cut(v, c(-Inf, breaks, Inf)))))
 }
-
-print_text <- function(x) paste(utils::capture.output(print(x)), collapse = "\n")

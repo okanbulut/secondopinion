@@ -1,0 +1,21 @@
+Service Worker registered
+Service Worker registered
+%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
+WebR is using `PostMessage` communication channel, nested R REPLs are not available.
+preload echo:
+preload echo:R version 4.6.0 (2026-04-24) -- "Because it was There"
+preload echo:Copyright (C) 2026 The R Foundation for Statistical Computing
+preload echo:Platform: wasm32-unknown-emscripten (32-bit)
+preload echo:
+preload echo:R is free software and comes with ABSOLUTELY NO WARRANTY.
+preload echo:You are welcome to redistribute it under certain conditions.
+preload echo:Type 'license()' or 'licence()' for distribution details.
+preload echo:
+preload echo:R is a collaborative project with many contributors.
+preload echo:Type 'contributors()' for more information and
+preload echo:'citation()' on how to cite R or R packages in publications.
+preload echo:
+preload echo:Type 'demo()' for some demos, 'help()' for on-line help, or
+preload echo:'help.start()' for an HTML browser interface to help.
+preload echo:Type 'q()' to quit R.
+preload echo:

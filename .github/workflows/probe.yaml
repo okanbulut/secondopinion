@@ -7,11 +7,13 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
-      - run: Rscript -e 'install.packages(c("psych", "GPArotation", "lavaan", "EFAtools"))' 2>&1 | tail -3
+      - run: Rscript -e 'install.packages(c("mirt", "TAM", "ltm", "eRm", "psychTools"))' 2>&1 | tail -3
       - run: Rscript probe.R
+      - run: |
+          Rscript -e 'a <- available.packages(contriburl="https://repo.r-wasm.org/bin/emscripten/contrib/4.6", filters=list()); for (p in c("mirt","TAM","ltm","eRm")) { d <- unlist(tools::package_dependencies(p, a, recursive=TRUE)); cat(p, if (p %in% a[,"Package"]) a[a[,"Package"]==p,"Version"][1] else "NOT IN BROWSER LIBRARY", "needs", length(d), "\n") }'

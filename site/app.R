@@ -5,9 +5,6 @@ lib <- file.path(tempdir(), "lib")
 utils::untar("secondopinion.tar.gz", exdir = lib, tar = "internal")
 .libPaths(c(lib, .libPaths()))
 
-# The packages of each analysis that the browser has. OpenMx has no browser version.
-options(secondopinion.cfa = c("lavaan", "sem"))
-
 # The statistics packages are not needed to open the page. build.R puts them in
 # the folder "packages" of the site, and the app loads them with this function.
 # The page already downloads them in the background (see loading.html).

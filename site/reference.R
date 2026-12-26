@@ -35,9 +35,3 @@ s <- list(scenario("small.csv", c("alpha", "omega"), c("psych", "semTools", "coe
           scenario("small.csv", c("omega", "categorical_omega"), c("semTools", "MBESS")),
           scenario("small.csv", c("alpha", "omega_hierarchical"), c("psych", "semTools"), list(a = 1:3, b = 4:6)))
 writeLines(c("[", paste(unlist(s), collapse = ",\n"), "]"), file.path(out, "expected.json"))
-
-# Every cell of the tables, in the order they appear on the page.
-x <- second_opinion_cfa(d, list(`Factor 1` = 1:3, `Factor 2` = 4:6), c("lavaan", "sem"), reverse = 2)
-page <- paste(asNamespace("secondopinion")$html_results(x), collapse = "")
-cells <- gsub("</?td>", "", regmatches(page, gregexpr("<td>.*?</td>", page, perl = TRUE))[[1]])
-writeLines(sprintf('{"cells": [%s]}', paste0('"', cells, '"', collapse = ", ")), file.path(out, "expected-cfa.json"))

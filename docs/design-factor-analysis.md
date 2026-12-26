@@ -1,6 +1,6 @@
 # Second Opinion version 2 design: factor analysis
 
-Dec 26, 2026. Status: **approved by Okan on Dec 26, 2026.**
+Dec 26, 2026. Status: **waiting for Okan's approval. No code has been written.**
 
 Version 2 does for factor analysis what version 1 does for reliability: run one analysis through several packages, compare the results and explain differences with tested reruns. It keeps the decisions already made: agreement within .01 by default, users can only make it stricter, a first guess from the data followed by a checklist, no AI, and the same complete rows for every package.
 
@@ -82,7 +82,6 @@ second_opinion_cfa(mydata, factors = list(verbal = 1:4, speed = 5:8), packages =
 | Scaling before rotation | Some rotations first give every item the same weight |
 | Several solutions | Rotation can stop at different answers. More random starts test this |
 | n or n - 1 | sem and lavaan differ in chi-square |
-| CFI above 1 | OpenMx reports a CFI above 1 when a model fits very well, and lavaan and sem stop at 1 (found while building) |
 | Baseline model | CFI depends on the model it is compared with |
 | Items as numbers or ordered categories | Polychoric against ordinary correlations |
 
@@ -100,23 +99,7 @@ Each one is a rerun with one setting matched. If no rerun closes the gap, it sta
 
 The checklist asks: Are the items ordered categories? Do you know which items should go together? Could the factors be related? Is this the same sample you used to build the scale? If the last answer is yes, the page warns that a CFA on the same people isn't an independent test.
 
-The fit cutoffs stay as in version 1 (CFI at least .95, RMSEA at most .06, SRMR at most .08). They are debated, and the page says so. 
-
-### What the literature says
-
-Checked on Dec 26, 2026. I read the abstracts of these papers, not the full papers, so the rules are worth your own check.
-
-| Rule | Support | Against, or limits |
-|---|---|---|
-| 4 or fewer options: treat items as ordered | [Rhemtulla et al. (2012)](https://doi.org/10.1037/a0029315): categorical methods for fewer than 5 categories, ordinary ones for 5 or more when the sample is small and answers are roughly symmetric | [Robitzsch (2020)](https://doi.org/10.3389/feduc.2020.589965) argues that ordered items can almost always be treated as numbers |
-| Small samples need care with ordered items | Rhemtulla et al.: categorical methods are more sensitive to sample size | The limit of 200 people used for the note is my choice, not a published rule |
-| Cutoffs .95, .06 and .08 are a guide | Hu and Bentler (1999) proposed them. [Marsh et al. (2004)](https://doi.org/10.1207/s15328007sem1103_2) and McNeish and Wolf (2023) warn against using them as fixed rules | They are still the most common choice |
-| Leave out RMSEA with few degrees of freedom | [Kenny et al. (2015)](https://doi.org/10.1177/0049124114543236): RMSEA too often calls a correct model poor. Shi et al. (2021): rely more on SRMR and CFI | "Few" has no agreed limit. We use 5 or fewer, the same as version 1 |
-| Cutoffs are weaker for ordered items | [Xia and Yang (2019)](https://doi.org/10.3758/s13428-018-1055-2): CFI and RMSEA look better with categorical methods than with maximum likelihood | |
-| Warn when the same people were used to build the scale | Fokkema and Greiff (2017), an editorial | I saw only the summary page |
-| Let factors correlate in EFA | Costello and Osborne (2005) | |
-
-I did not find a paper to cite for "never suggest changes to the model" in this search. That rule comes from the approved design.
+The fit cutoffs stay as in version 1 (CFI at least .95, RMSEA at most .06, SRMR at most .08). They are debated, and the page says so. I still need to check the literature behind this table before it is built, as I did for reliability.
 
 ## Order of work
 
@@ -130,7 +113,7 @@ Each step ends with something to try. Tests use data with known loadings, and pu
 
 ## Risks
 
-- **OpenMx has no browser version**, as the [browser test](browser-test.md) found. sem and lavaan still give a CFA comparison on the website. OpenMx stays in the R package, and later in the Shiny app.
+- **OpenMx is large and slow to load.** If it fails the browser test, sem and lavaan still give a CFA comparison.
 - **Two packages can share code.** psych and lavaan both offer rotations based on the GPArotation methods, so agreement on a rotation is weaker evidence. The page will say so.
 - **Long tables.** Twelve items and three factors in three packages is 108 loadings. The page leads with the gaps, not the tables.
 
