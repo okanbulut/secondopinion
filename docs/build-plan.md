@@ -248,6 +248,18 @@ The rules live in `inst/settings/advice_rules.csv`, one row per rule with its so
 
 ## Stage E
 
+**Built Dec 26, 2026, except for two steps that wait for Okan:** putting the website online and comparing with published examples. All 387 test checks passed with the current version of each package.
+
+What the website test found in Chrome, over a connection held to 25 megabits per second:
+
+- Every number matched ordinary R to three decimals, with all five packages and with both CSV and SPSS files.
+- The first visit was ready after 44 to 51 seconds and downloaded 106 MB. A second visit took 29 to 40 seconds.
+- A 5.3 MB file with 44,000 rows took 72 seconds.
+- No request carried data, and no other website was contacted.
+- The keyboard alone was enough, and nothing scrolled sideways at phone width.
+
+With 5,000 made-up people and a known reliability, every package came within .015 of the true value.
+
 ### Task 9: Report
 
 **Makes:** `report_sentence(x) -> character`, `report_code(x) -> character`, `report_html(x, path) -> path`.

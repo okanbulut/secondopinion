@@ -2,7 +2,7 @@
 
 Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It is being built as an R package (`secondopinion`) and a website that runs in the visitor's browser.
 
-The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done.
+The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is built. The website is not online yet, and the comparison with published examples is still to come.
 
 ## Try it
 
