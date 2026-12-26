@@ -34,11 +34,18 @@ Version 1 covers coefficient alpha and omega for one scale at a time, using five
 | ltm                    | Yes   | No    | [Found](https://drizopoulos.r-universe.dev/ltm) |
 | coefficientalpha       | Yes   | Yes   | [Found](https://johnnyzhz.r-universe.dev/coefficientalpha) |
 
+**Added on Dec 26, 2026, at Okan's request:**
+
+- 95% confidence intervals for alpha and omega, each package with its own method. semTools has none of its own.
+- Item statistics: item-rest correlations, and each result without each item.
+- Subscales, each with its own comparison.
+- Omega hierarchical from two packages. psych finds groups of items from the data, and semTools uses the subscales the user gives.
+
 A browser build existing does not prove the functions we need run correctly there. That is the first thing to test.
 
 Left out of version 1:
 
-- Factor analysis (version 2) and IRT (version 3)
+- Factor analysis ([version 2](design-factor-analysis.md)) and IRT (version 3)
 
 - Python, SPSS and SAS as comparison engines
 

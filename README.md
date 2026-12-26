@@ -20,12 +20,15 @@ The example data are made up.
 
 To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is at [www.okanbulut.com/secondopinion](https://www.okanbulut.com/secondopinion/).
 
+Give your `subscales` to compare each one and to get omega hierarchical from two packages. `item_statistics()` shows what each item adds.
+
 `report_html()` saves a report, `report_sentence()` writes a sentence for your paper and `report_code()` gives the R code. The help page `?debated_points` lists the choices that experts disagree on.
 
 ## Documents
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.
+- [Factor analysis design](docs/design-factor-analysis.md): the proposal for version 2, waiting for approval.
 - [Build plan](docs/build-plan.md): the order of work.
 - [Published examples](docs/published-examples.md): how our numbers compare with three papers.
 - [Browser test](docs/browser-test.md): results of Stage A.
