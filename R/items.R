@@ -85,13 +85,6 @@ print.so_items <- function(x, ...) {
 
 html_items <- function(s) {
   unlist(lapply(describe_items(s), function(part) {
-    row <- function(cells, tag) {
-      first <- if (tag == "td") paste0('<th scope="row">', esc(cells[1]), "</th>") else paste0('<th scope="col">', esc(cells[1]), "</th>")
-      paste0("<tr>", first, paste0("<", tag, if (tag == "th") ' scope="col"', ">", esc(cells[-1]), "</", tag, ">", collapse = ""), "</tr>")
-    }
-    rows <- vapply(seq_len(nrow(part$table)), function(i) row(unlist(part$table[i, ]), "td"), "")
-    c(paste0("<h3>", esc(part$title), "</h3>"),
-      paste0('<div class="scroll" tabindex="0" role="region" aria-label="', esc(part$title), '"><table><thead>'),
-      row(names(part$table), "th"), "</thead><tbody>", rows, "</tbody></table></div>", html_p(part$lines))
+    c(paste0("<h3>", esc(part$title), "</h3>"), html_table(part$table, part$title), html_p(part$lines))
   }))
 }

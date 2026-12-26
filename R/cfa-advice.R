@@ -35,10 +35,14 @@ advise_cfa <- function(x, answers = list()) {
     "You said the items are not ordered categories."
   }
   structure(list(
-    headline = headline, because = c(because, fit$reason), fit = fit$result,
+    headline = headline, to_do = explore || as_ordered || as_numbers, because = c(because, fit$reason), fit = fit$result,
     final = all(names(cfa_checklist) %in% names(answers)) && is.null(conflict) && !is.na(headline),
     conflicts = conflict,
     notes = c(
+      if (as_ordered && !explore && !cfa_installed("OpenMx")) {
+        paste("That comparison needs lavaan and OpenMx, and OpenMx is not available here.",
+              "You can run it in R with items_as = \"ordered\".")
+      },
       if (identical(answers$same_people, "yes")) {
         "The same people were used to build the scale, so this is not an independent test. Repeat it with new people."
       },
@@ -154,8 +158,27 @@ cfa_loading_table <- function(x) {
   in_factor <- rep(names(x$inputs$factors), lengths(x$inputs$factors))
   items <- unlist(x$inputs$factors, use.names = FALSE)
   values <- vapply(ok, function(r) r$loadings[cbind(items, in_factor)], numeric(length(items)))
-  data.frame(factor = in_factor, item = items, values, differ = !within_tolerance(
-    apply(values, 1, max) - apply(values, 1, min), x$tolerance), check.names = FALSE)
+  cbind(data.frame(factor = in_factor, item = items), mark_gaps(values, x$tolerance))
+}
+
+# The correlation between each pair of factors, or NULL with one factor.
+cfa_correlation_table <- function(x) {
+  ok <- Filter(function(r) r$status == "ok", x$results)
+  names <- names(x$inputs$factors)
+  if (!length(ok) || length(names) < 2) return(NULL)
+  pairs <- t(utils::combn(names, 2))
+  values <- t(apply(pairs, 1, function(p) vapply(ok, function(r) r$correlations[p[1], p[2]], 1)))
+  if (nrow(values) != nrow(pairs)) values <- t(values)
+  colnames(values) <- names(ok)
+  cbind(data.frame(factors = paste(pairs[, 1], "and", pairs[, 2])), mark_gaps(values, x$tolerance))
+}
+
+mark_gaps <- function(values, tolerance) {
+  gap <- apply(values, 1, max) - apply(values, 1, min)
+  shown <- as.data.frame(apply(values, 2, format_value, tolerance = tolerance, simplify = FALSE), optional = TRUE)
+  shown$gap <- ifelse(ncol(values) < 2, "", ifelse(within_tolerance(gap, tolerance), "agree", "differ"))
+  rownames(shown) <- NULL
+  shown
 }
 
 #' @export
@@ -178,12 +201,11 @@ print.second_opinion_cfa <- function(x, ...) {
     cat(paste0("  ", formatC(d$measures$result, width = -30), formatC(d$measures$gap, width = 12), "  ",
                d$measures$verdict, "\n"), sep = "")
     cat("\nStandardized loadings\n")
-    loadings <- cfa_loading_table(x)
-    engines <- setdiff(names(loadings), c("factor", "item", "differ"))
-    loadings[engines] <- lapply(loadings[engines], format_value, tolerance = x$tolerance)
-    loadings$differ <- ifelse(loadings$differ, "differ", "")
-    names(loadings)[length(loadings)] <- ""
-    print(loadings, row.names = FALSE)
+    print(unnamed_gap(cfa_loading_table(x)), row.names = FALSE)
+    if (!is.null(between <- cfa_correlation_table(x))) {
+      cat("\nCorrelations between factors\n")
+      print(unnamed_gap(between), row.names = FALSE)
+    }
   }
   cat("\n")
   print(x$advice)
@@ -195,7 +217,8 @@ print.second_opinion_cfa <- function(x, ...) {
 describe_cfa_advice <- function(a) {
   list(
     title = if (is.na(a$headline)) "No suggestion yet."
-      else paste0(if (a$final) "Best option for your data: " else "First suggestion: ", a$headline, "."),
+      else if (a$to_do) paste0(if (a$final) "Best option for your data: " else "First suggestion: ", a$headline, ".")
+      else paste0(if (a$final) "What this means: " else "What this means so far: ", a$headline, "."),
     lines = c(a$because, if (length(a$conflicts)) paste("Conflict:", a$conflicts),
               if (length(a$notes)) paste("Note:", a$notes))
   )

@@ -41,7 +41,7 @@ label, .control-label { font-weight: 700; }
 .shiny-options-group { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.4rem; }
 #items .shiny-options-group, #reverse .shiny-options-group { max-height: 16rem; overflow-y: auto; }
 .checkbox, .radio, .radio-inline { margin: 0; padding: 0; }
-.checkbox label, .radio-inline {
+.checkbox label, .radio label, .radio-inline {
   display: inline-flex; align-items: center; gap: 0.5rem;
   min-height: 2.5rem; font-weight: 400; cursor: pointer; overflow-wrap: anywhere;
 }

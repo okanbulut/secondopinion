@@ -22,7 +22,7 @@ dir.create(to, recursive = TRUE)
 known <- available.packages(contriburl = from, filters = list())
 known <- known[!duplicated(known[, "Package"]), ]
 needed <- c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha",
-            "haven", "readr") # the browser build of haven still needs readr
+            "sem", "haven", "readr") # the browser build of haven still needs readr
 stopifnot(needed %in% known[, "Package"])
 all <- unique(c(needed, unlist(tools::package_dependencies(needed, known, recursive = TRUE))))
 all <- intersect(all, known[, "Package"])

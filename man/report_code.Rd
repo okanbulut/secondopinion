@@ -7,7 +7,7 @@
 report_code(x, file = "mydata.csv")
 }
 \arguments{
-\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}}.}
+\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}} or \code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
 
 \item{file}{The name of your data file.}
 }

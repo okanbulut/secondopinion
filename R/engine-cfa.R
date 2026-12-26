@@ -76,7 +76,7 @@ code_cfa_openmx <- function(settings, groups) {
                        list(quote(OpenMx::mxPath(names(items), arrows = 2, values = 0.5 * diag(stats::cov(items)))),
                             quote(OpenMx::mxPath("one", names(items), values = colMeans(items))))
                      },
-                     quote(OpenMx::mxData(items, type = "raw"))))
+                     if (ordered) quote(OpenMx::mxData(categories, type = "raw")) else quote(OpenMx::mxData(items, type = "raw"))))
   # A model that fits better than chance expects gives a CFI above 1. OpenMx
   # leaves it there.
   cfi <- if (identical(settings$cfi, "capped")) quote(min(CFI, 1)) else quote(CFI)
@@ -91,7 +91,7 @@ code_cfa_openmx <- function(settings, groups) {
     # OpenMx looks for some of its own functions among the attached packages.
     list(quote(library(OpenMx))),
     if (ordered) {
-      list(quote(items[] <- lapply(items, function(v) OpenMx::mxFactor(v, levels = sort(unique(v))))),
+      list(quote(categories <- as.data.frame(lapply(items, function(v) OpenMx::mxFactor(v, levels = sort(unique(v)))))),
            quote(start <- rep(0.7, length(items))))
     } else {
       list(quote(start <- 0.7 * sqrt(diag(stats::cov(items)))))

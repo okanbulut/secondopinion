@@ -100,7 +100,6 @@ try {
     for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(s.packages.includes(await c.getAttribute("value")));
     await settle(app);
     if (s.subscales) {
-      await app.getByText("Group the items into subscales").click();
       await app.selectOption("#n_subscales", "2");
       await app.locator("select[id^=subscale_]").nth(5).waitFor();
       for (let i = 0; i < 6; i++) await app.locator("select[id^=subscale_]").nth(i).selectOption(i < 3 ? "1" : "2");
@@ -152,6 +151,48 @@ try {
   await settle(app);
   const off = await app.locator("#packages input:disabled").evaluateAll((e) => e.map((i) => i.value));
   check(["psych", "ltm", "coefficientalpha"].every((p) => off.includes(p)) && !off.includes("semTools"), `greyed out for categorical omega: ${off}`);
+
+  // The same page, for a confirmatory factor analysis with one package that has
+  // to be loaded first.
+  const cfa = JSON.parse(fs.readFileSync(files + "expected-cfa.json"));
+  await app.check("#analysis input[value=cfa]");
+  await app.selectOption("#n_subscales", "2");
+  // The groups made for the subscales are still there, so take one item out.
+  await app.locator("select[id^=subscale_]").nth(5).waitFor();
+  await app.locator("select[id^=subscale_]").nth(5).selectOption("0");
+  await settle(app);
+  await app.click("#compare");
+  await settle(app);
+  check((await app.locator("#problem").innerText()).includes("Put every item in a factor"), "items without a factor are named");
+  for (let i = 0; i < 6; i++) await app.locator("select[id^=subscale_]").nth(i).selectOption(i < 3 ? "1" : "2");
+  await settle(app);
+  for (const p of ["lavaan", "sem"]) check(await app.locator(`#packages input[value=${p}]`).isChecked(), `${p} is picked for the factor analysis`);
+  if (await app.locator("#packages input[value=OpenMx]").isEnabled()) await app.uncheck("#packages input[value=OpenMx]");
+  await settle(app);
+  const began = Date.now();
+  await app.click("#compare");
+  await app.locator(".cfa").waitFor({ timeout: 300e3 });
+  await settle(app);
+  console.log(`     took ${((Date.now() - began) / 1000).toFixed(1)} seconds`);
+  const cells = await app.locator(".cfa tbody td").allTextContents();
+  check(JSON.stringify(cells) === JSON.stringify(cfa.cells), `factor analysis: ${cells.slice(0, 20)} (ordinary R: ${cfa.cells.slice(0, 20)})`);
+  for (const [q, v] of [["ordered", "yes"], ["know_groups", "yes"], ["same_people", "no"]]) await app.check(`#cfa_${q} input[value=${v}]`);
+  await settle(app);
+  await app.waitForFunction(() => /What this means:/.test(document.querySelector("#advice").innerText), null, { timeout: 60e3 });
+  console.log("     " + (await app.locator("#advice").innerText()).replaceAll("\n", "\n     "));
+  check((await app.locator("#sentence").innerText()).includes("confirmatory factor analysis"), "the sentence describes the factor analysis");
+  check(!(await app.locator("#show_items").isVisible()), "item statistics are only for reliability");
+  await page.screenshot({ path: shots + "cfa.png", fullPage: true });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await settle(app);
+  const narrow = await app.evaluate(() => document.documentElement.scrollWidth);
+  check(narrow <= 375, `the factor analysis fits a phone (${narrow})`);
+  await page.screenshot({ path: shots + "cfa-phone.png", fullPage: true });
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await app.check("#analysis input[value=reliability]");
+  await app.selectOption("#n_subscales", "0");
+  await settle(app);
+  check(await app.locator("#packages input[value=psych]").count() === 1, "the reliability packages come back");
 
   for (const f of ["empty.csv", "notes.docx"]) {
     await app.setInputFiles("#file", files + f);

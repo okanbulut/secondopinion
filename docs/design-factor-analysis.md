@@ -100,7 +100,23 @@ Each one is a rerun with one setting matched. If no rerun closes the gap, it sta
 
 The checklist asks: Are the items ordered categories? Do you know which items should go together? Could the factors be related? Is this the same sample you used to build the scale? If the last answer is yes, the page warns that a CFA on the same people isn't an independent test.
 
-The fit cutoffs stay as in version 1 (CFI at least .95, RMSEA at most .06, SRMR at most .08). They are debated, and the page says so. I still need to check the literature behind this table before it is built, as I did for reliability.
+The fit cutoffs stay as in version 1 (CFI at least .95, RMSEA at most .06, SRMR at most .08). They are debated, and the page says so. 
+
+### What the literature says
+
+Checked on Dec 26, 2026. I read the abstracts of these papers, and full text only where I say so, so the rules are worth your own check.
+
+| Rule | Support | Against, or limits |
+|---|---|---|
+| 4 or fewer options: treat items as ordered | [Rhemtulla et al. (2012)](https://doi.org/10.1037/a0029315): categorical methods for fewer than 5 categories, ordinary ones for 5 or more when the sample is small and answers are roughly symmetric | [Robitzsch (2020)](https://doi.org/10.3389/feduc.2020.589965) argues that ordered items can almost always be treated as numbers |
+| Small samples need care with ordered items | Rhemtulla et al.: categorical methods are more sensitive to sample size | The limit of 200 people used for the note is my choice, not a published rule |
+| Cutoffs .95, .06 and .08 are a guide | Hu and Bentler (1999) proposed them. [Marsh et al. (2004)](https://doi.org/10.1207/s15328007sem1103_2) and McNeish and Wolf (2023) warn against using them as fixed rules | They are still the most common choice |
+| Leave out RMSEA with few degrees of freedom | [Kenny et al. (2015)](https://doi.org/10.1177/0049124114543236): RMSEA too often calls a correct model poor. Shi et al. (2021): rely more on SRMR and CFI | "Few" has no agreed limit. We use 5 or fewer, the same as version 1 |
+| Cutoffs are weaker for ordered items | [Xia and Yang (2019)](https://doi.org/10.3758/s13428-018-1055-2): CFI and RMSEA look better with categorical methods than with maximum likelihood | |
+| Warn when the same people were used to build the scale | Fokkema and Greiff (2017), an editorial | I saw only the summary page |
+| Let factors correlate in EFA | Costello and Osborne (2005), read in full | |
+
+I did not find a paper to cite for "never suggest changes to the model" in this search. That rule comes from the approved design.
 
 ## Order of work
 

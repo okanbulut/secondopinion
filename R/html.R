@@ -12,7 +12,49 @@ html_p <- function(x, class = NULL) {
   paste0("<p", if (!is.null(class)) paste0(' class="', class, '"'), ">", esc(x), "</p>")
 }
 
+# The first column names the row. Wide tables scroll inside their own box.
+html_table <- function(table, title) {
+  row <- function(cells, tag) {
+    scope <- if (tag == "th") ' scope="col"'
+    paste0("<tr>", if (tag == "th") '<th scope="col">' else '<th scope="row">', esc(cells[1]), "</th>",
+           paste0("<", tag, scope, ">", esc(cells[-1]), "</", tag, ">", collapse = ""), "</tr>")
+  }
+  rows <- vapply(seq_len(nrow(table)), function(i) row(unlist(table[i, ]), "td"), "")
+  c(paste0('<div class="scroll" tabindex="0" role="region" aria-label="', esc(title), '"><table><thead>'),
+    row(names(table), "th"), "</thead><tbody>", rows, "</tbody></table></div>")
+}
+
+html_cfa <- function(x) {
+  d <- describe_cfa(x)
+  between <- cfa_correlation_table(x)
+  c(html_p(describe_data(x), "note"),
+    '<section class="comparison cfa"><h2>Confirmatory factor analysis</h2>',
+    html_p(d$verdict, if (isFALSE(x$comparison$agree)) "verdict differ" else "verdict"),
+    if (NROW(d$reasons)) c("<h3>Why they differ</h3>", html_reasons(d$reasons)),
+    html_p(d$notes, "note"),
+    if (length(d$fit)) {
+      fit <- cbind(Result = unname(cfa_words[cfa_measures]), as.data.frame(d$fit, optional = TRUE))
+      at <- match(fit$Result, d$measures$result)
+      fit$`Largest gap` <- d$measures$gap[at]
+      fit$` ` <- d$measures$verdict[at]
+      loadings <- cfa_loading_table(x)
+      loadings <- cbind(Item = loadings$item, Factor = loadings$factor, loadings[-(1:2)])
+      c("<h3>Fit</h3>", html_table(fit, "Fit"),
+        "<h3>Standardized loadings</h3>", html_table(unnamed_gap(loadings), "Standardized loadings"),
+        if (!is.null(between)) {
+          names(between)[1] <- "Factors"
+          c("<h3>Correlations between factors</h3>", html_table(unnamed_gap(between), "Correlations between factors"))
+        })
+    }, "</section>")
+}
+
+unnamed_gap <- function(table) {
+  names(table)[names(table) == "gap"] <- " "
+  table
+}
+
 html_results <- function(x) {
+  if (inherits(x, "second_opinion_cfa")) return(html_cfa(x))
   c(html_p(describe_data(x), "note"),
     unlist(lapply(names(x$results), function(k) html_comparison(x, k))),
     html_p(x$skipped, "note"), html_subscales(x))
@@ -77,8 +119,8 @@ html_line <- function(d, tolerance, agree) {
 }
 
 html_advice <- function(a) {
-  d <- describe_advice(a)
+  d <- if (inherits(a, "so_cfa_advice")) describe_cfa_advice(a) else describe_advice(a)
   c('<section class="advice" aria-live="polite">', paste0("<h2>", esc(d$title), "</h2>"), html_p(d$lines), "</section>")
 }
 
-html_versions <- function(x) c("<footer>", html_p(describe_versions(x)), "</footer>")
+html_versions <- function(x) c("<footer>", html_p(if (inherits(x, "second_opinion_cfa")) describe_cfa(x)$versions else describe_versions(x)), "</footer>")

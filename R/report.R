@@ -1,9 +1,10 @@
 #' A sentence for your paper
 #'
 #' Reports the suggested coefficient. If there is no suggestion yet, it reports
-#' the coefficients you compared.
+#' the coefficients you compared. For a confirmatory factor analysis, it reports
+#' the fit and the range of the loadings.
 #'
-#' @param x The output of [second_opinion()].
+#' @param x The output of [second_opinion()] or [second_opinion_cfa()].
 #' @return One or more sentences as text.
 #' @examplesIf all(engine_info()$installed)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -11,6 +12,7 @@
 #' report_sentence(x)
 #' @export
 report_sentence <- function(x) {
+  if (inherits(x, "second_opinion_cfa")) return(cfa_sentence(x))
   # With one coefficient for each subscale, the whole scale is left out.
   parts <- vapply(names(x$subscales), function(n) paste0(n, ": ", scale_sentence(x$subscales[[n]])), "")
   only_parts <- length(parts) && identical(x$advice$answers$score, "subscales")
@@ -52,6 +54,36 @@ compared_values <- function(x) {
   do.call(rbind, rows)
 }
 
+cfa_sentence <- function(x) {
+  ok <- Filter(function(r) r$status == "ok", x$results)
+  if (!length(ok)) return("No package gave a result to report.")
+  full <- Filter(function(r) !anyNA(r$fit), ok)
+  r <- c(full, ok)[[1]]
+  who <- function(r) paste(r$engine, r$version)
+  n <- length(x$inputs$factors)
+  short <- function(v) drop_zero(format_value(v, 0.01))
+  given <- names(r$fit)[!is.na(r$fit) & names(r$fit) %in% c("cfi", "rmsea", "srmr")]
+  others <- setdiff(names(ok), r$engine)
+  paste0(
+    "A confirmatory factor analysis with ", n, if (n == 1) " factor" else " correlated factors", " (",
+    length(x$data$items), " items, n = ", x$data$n_used, ")",
+    if (x$inputs$items_as == "ordered") ", with the items as ordered categories,",
+    " was run with ", who(r), " in R ", getRversion(), ".",
+    if (!is.na(r$fit[["chisq"]])) {
+      paste0(" Fit: ", if (x$inputs$items_as == "ordered") "scaled ", "chi-square(", r$fit[["df"]], ") = ",
+             formatC(r$fit[["chisq"]], format = "f", digits = 2), ", ",
+             and_list(paste(cfa_words[given], "=", vapply(r$fit[given], short, ""))), ".")
+    },
+    " Standardized loadings ranged from ", short(min(cfa_values(r, "loadings"))), " to ",
+    short(max(cfa_values(r, "loadings"))), ".",
+    if (length(others)) {
+      paste0(" ", and_list(vapply(ok[others], who, "")),
+             if (isTRUE(x$comparison$agree)) " gave the same results within " else " gave results that differed by more than ",
+             drop_zero(format(x$tolerance, scientific = FALSE)), ".")
+    }
+  )
+}
+
 drop_zero <- function(v) sub("^(-?)0\\.", "\\1.", v)
 
 and_list <- function(v) {
@@ -72,11 +104,12 @@ and_list <- function(v) {
 #' @export
 report_code <- function(x, file = "mydata.csv") {
   i <- x$inputs
-  prepare <- list(items = i$items)
+  cfa <- inherits(x, "second_opinion_cfa")
+  prepare <- list(items = if (cfa) names(x$data$items) else i$items)
   if (length(i$reverse)) prepare$reverse <- i$reverse
   if (length(i$range)) prepare$range <- i$range
-  main <- c(prepare["items"], list(coefficient = i$coefficient, packages = i$packages), prepare[-1],
-            list(tolerance = x$tolerance))
+  main <- c(if (cfa) i[c("factors", "packages", "items_as")] else c(prepare["items"], i[c("coefficient", "packages")]),
+            prepare[-1], list(tolerance = x$tolerance))
   if (length(x$advice$answers)) main$answers <- x$advice$answers
   if (length(i$cutoffs)) main$cutoffs <- i$cutoffs
   if (length(i$subscales)) main$subscales <- i$subscales
@@ -88,10 +121,10 @@ report_code <- function(x, file = "mydata.csv") {
     }, "")
     paste0(f, "(\n  mydata,\n", paste(lines, collapse = ",\n"), "\n)")
   }
-  runs <- unlist(unname(x$results), recursive = FALSE)
+  runs <- if (cfa) unname(x$results) else unlist(unname(x$results), recursive = FALSE)
   runs <- Filter(function(r) r$status == "ok", runs)
   calls <- vapply(runs, function(r) {
-    paste0("# ", r$engine, ", ", gsub("_", " ", r$definition), "\n", r$call)
+    paste0("# ", r$engine, ", ", if (cfa) "confirmatory factor analysis" else gsub("_", " ", r$definition), "\n", r$call)
   }, "")
   ranges <- Filter(function(i) i$ok, unlist(lapply(unname(x$intervals), `[[`, "intervals"), recursive = FALSE))
   calls <- c(calls, vapply(unname(ranges), function(i) {
@@ -101,7 +134,7 @@ report_code <- function(x, file = "mydata.csv") {
     "# Install once: remotes::install_github(\"okanbulut/secondopinion\")",
     "library(secondopinion)",
     paste0("mydata <- read_data(", deparse(file), ")"),
-    paste0("result <- ", code("second_opinion", main)),
+    paste0("result <- ", code(if (cfa) "second_opinion_cfa" else "second_opinion", main)),
     "result",
     "",
     "# The call to each package, without Second Opinion doing the comparing",
@@ -126,16 +159,19 @@ report_code <- function(x, file = "mydata.csv") {
 report_html <- function(x, path, file = "mydata.csv") {
   css <- readLines(system.file("app", "www", "style.css", package = "secondopinion"), encoding = "UTF-8")
   answers <- x$advice$answers
+  cfa <- inherits(x, "second_opinion_cfa")
+  questions <- if (cfa) cfa_checklist else checklist
   body <- c(
     "<header><h1>Second Opinion</h1>",
-    html_p(paste0("Reliability of ", describe_size(x), ". Made on ", format(Sys.Date(), "%Y-%m-%d"), ".")),
+    html_p(paste0(if (cfa) "Confirmatory factor analysis of " else "Reliability of ", describe_size(x), ". Made on ", format(Sys.Date(), "%Y-%m-%d"), ".")),
     "</header><main>",
-    html_p(paste0("Items: ", list_names(x$inputs$items), ".")),
+    html_p(if (cfa) paste0(names(x$inputs$factors), ": ", vapply(x$inputs$factors, list_names, ""), ".")
+      else paste0("Items: ", list_names(x$inputs$items), ".")),
     if (length(x$inputs$reverse)) html_p(paste0("Reversed: ", list_names(x$inputs$reverse), ".")),
     html_results(x),
     html_advice(x$advice),
     if (length(answers)) c("<h3>Your answers</h3><ul>", paste0("<li>", vapply(names(answers), function(n) {
-      esc(paste(checklist[[n]]$question, gsub("_", " ", answers[[n]])))
+      esc(paste(questions[[n]]$question, gsub("_", " ", answers[[n]])))
     }, ""), "</li>"), "</ul>"),
     "<h2>Sentence for your paper</h2>", html_p(report_sentence(x)),
     "<h2>R code</h2>", paste0("<pre>", esc(report_code(x, file)), "</pre>"),

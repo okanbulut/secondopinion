@@ -13,6 +13,7 @@ if (is.null(load_packages)) {
 } else {
   installed <- so$engine_names()
 }
+cfa_installed <- getOption("secondopinion.cfa", Filter(so$cfa_installed, names(so$cfa_engines())))
 kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
            "Omega hierarchical (needs subscales)" = "omega_hierarchical")
@@ -29,16 +30,29 @@ save_button <- function(id, label) {
   b
 }
 
-question <- function(id) {
-  q <- so$checklist[[id]]
+# The questions of the factor analysis have their own names on the page, because
+# both checklists ask about ordered categories.
+question <- function(id, questions = so$checklist, prefix = "") {
+  q <- questions[[id]]
   labels <- c(yes = "Yes", no = "No", not_sure = "Not sure", total = "One total score", subscales = "Subscales")
-  radioButtons(id, q$question, stats::setNames(q$choices, labels[q$choices]), selected = character(0), inline = TRUE)
+  radioButtons(paste0(prefix, id), q$question, stats::setNames(q$choices, labels[q$choices]), selected = character(0), inline = TRUE)
 }
 
 package_choices <- function(chosen_kinds, selected) {
   able <- vapply(so$engine_names(), function(e) {
     e %in% installed && any(vapply(chosen_kinds, function(k) so$can_run(e, k), NA))
   }, NA)
+  package_boxes(able, selected, installed)
+}
+
+cfa_choices <- function(items_as, selected) {
+  able <- vapply(names(so$cfa_engines()), function(e) {
+    e %in% cfa_installed && items_as %in% so$cfa_allowed(e, "items_as")
+  }, NA)
+  package_boxes(able, selected, cfa_installed)
+}
+
+package_boxes <- function(able, selected, installed) {
   selected <- intersect(selected, names(able)[able])
   tags$div(
     id = "packages", class = "form-group shiny-input-checkboxgroup shiny-input-container",
@@ -68,7 +82,7 @@ ui <- tags$html(
   tags$body(tags$header(
     tags$img(src = "logo.svg", alt = "", class = "logo"),
     tags$h1("Second Opinion"),
-    tags$p("Run one reliability analysis through several R packages. See whether they agree, and why when they don't."),
+    tags$p("Run one reliability or factor analysis through several R packages. See whether they agree, and why when they don't."),
     tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
   ),
   tags$main(
@@ -88,16 +102,29 @@ ui <- tags$html(
              tags$summary("Set the lowest and highest possible answers"),
              tags$p("Fill these in if some options were never chosen."),
              tags$div(class = "pair", numericInput("low", "Lowest", NULL), numericInput("high", "Highest", NULL))
-           ),
-           tags$details(
-             tags$summary("Group the items into subscales"),
-             tags$p("Each subscale gets its own results. It needs at least 3 items."),
-             selectInput("n_subscales", "Number of subscales", c("None" = "0", 2:8), selectize = FALSE),
-             uiOutput("subscale_picker")
            )),
-      step(3, "Choose what to compute",
-           checkboxGroupInput("coefficient", "Coefficients", kinds, selected = "alpha"),
-           checkboxInput("intervals", "Compare 95% confidence intervals for alpha and omega", TRUE)),
+      step(3, "Choose the analysis",
+           radioButtons("analysis", "What do you want to know?", c(
+             "How reliable is the scale? (reliability)" = "reliability",
+             "Do my groups of items fit the data? (confirmatory factor analysis)" = "cfa"
+           )),
+           conditionalPanel(
+             "input.analysis == 'reliability'",
+             checkboxGroupInput("coefficient", "Coefficients", kinds, selected = "alpha"),
+             checkboxInput("intervals", "Compare 95% confidence intervals for alpha and omega", TRUE),
+             tags$p("You can group the items into subscales. Each one gets its own results and needs at least 3 items.")
+           ),
+           conditionalPanel(
+             "input.analysis == 'cfa'",
+             tags$p("Put each item in the factor you expect it to belong to. Factors may be related to each other."),
+             # Only OpenMx can give a second opinion on lavaan here.
+             if (all(c("lavaan", "OpenMx") %in% cfa_installed)) {
+               radioButtons("items_as", "Treat the items as", c("Numbers" = "numbers", "Ordered categories" = "ordered"),
+                            inline = TRUE)
+             }
+           ),
+           selectInput("n_subscales", "Number of subscales or factors", c("One" = "0", 2:8), selectize = FALSE),
+           uiOutput("subscale_picker")),
       step(4, "Pick the packages",
            uiOutput("package_picker"),
            selectInput("tolerance", "Count results as the same when they are within",
@@ -110,15 +137,17 @@ ui <- tags$html(
     conditionalPanel(
       "output.has_result",
       step(5, "Read the results", uiOutput("stale"), uiOutput("results"),
-           tags$details(
+           conditionalPanel("output.shown == 'reliability'", tags$details(
              tags$summary("What each item adds"),
              tags$p("Shows each item's mean and item-rest correlation, and each result without that item. Every package runs again for every item, so this can take a while."),
              actionButton("show_items", "Show item statistics", class = "quiet"),
              uiOutput("items_table")
-           )),
+           ))),
       step(6, "Confirm a few things",
            tags$p("Your answers turn the first suggestion into a final one."),
-           lapply(names(so$checklist), question),
+           conditionalPanel("output.shown == 'reliability'", lapply(names(so$checklist), question)),
+           conditionalPanel("output.shown == 'cfa'", lapply(names(so$cfa_checklist), question,
+                                                            questions = so$cfa_checklist, prefix = "cfa_")),
            uiOutput("advice")),
       tags$section(
         class = "step", tags$h2("Take it with you"),
@@ -171,6 +200,9 @@ server <- function(input, output, session) {
 
   output$has_data <- reactive(!is.null(data()))
   output$has_result <- reactive(!is.null(result()))
+  # The analysis the results on the page came from.
+  output$shown <- renderText(if (inherits(result(), "second_opinion_cfa")) "cfa" else "reliability")
+  outputOptions(output, "shown", suspendWhenHidden = FALSE)
   outputOptions(output, "has_data", suspendWhenHidden = FALSE)
   outputOptions(output, "has_result", suspendWhenHidden = FALSE)
 
@@ -180,10 +212,19 @@ server <- function(input, output, session) {
   })
   output$package_picker <- renderUI({
     before <- isolate(input$packages)
+    if (input$analysis == "cfa") {
+      now <- intersect(before, cfa_installed)
+      return(cfa_choices(items_as(), if (length(now) > 1) now else cfa_installed))
+    }
+    # Coming back from the factor analysis, where fewer packages are listed.
+    if (length(intersect(before, installed)) < 2) before <- NULL
     if (is.null(before)) before <- intersect(c("psych", "semTools", "coefficientalpha"), installed)
     package_choices(input$coefficient, before)
   })
   output$problem <- renderUI(if (!is.null(problem())) tags$p(class = "problem", role = "alert", problem()))
+
+  items_as <- reactive(if (is.null(input$items_as)) "numbers" else input$items_as)
+  word <- reactive(if (input$analysis == "cfa") "Factor" else "Subscale")
 
   # One menu for each item. Its name uses the column number, because item names
   # can hold any character.
@@ -191,7 +232,7 @@ server <- function(input, output, session) {
   output$subscale_picker <- renderUI({
     n <- as.integer(input$n_subscales)
     if (!length(n) || n < 2) return()
-    choices <- c("None" = "0", stats::setNames(seq_len(n), paste("Subscale", seq_len(n))))
+    choices <- c("None" = "0", stats::setNames(seq_len(n), paste(word(), seq_len(n))))
     tags$div(class = "menus", lapply(input$items, function(item) {
       before <- isolate(input[[menu_name(item)]])
       selectInput(menu_name(item), item, choices, selectize = FALSE,
@@ -206,12 +247,12 @@ server <- function(input, output, session) {
       v <- input[[menu_name(item)]]
       if (is.null(v)) "0" else v
     }, "")
-    stats::setNames(lapply(seq_len(n), function(i) input$items[chosen == i]), paste("Subscale", seq_len(n)))
+    stats::setNames(lapply(seq_len(n), function(i) input$items[chosen == i]), paste(word(), seq_len(n)))
   })
 
   settings <- reactive(list(
     file_name(), input$items, input$reverse, input$low, input$high, input$coefficient, input$packages, input$tolerance,
-    input$intervals, subscales()
+    input$intervals, subscales(), input$analysis, items_as()
   ))
 
   observeEvent(input$compare, {
@@ -221,15 +262,28 @@ server <- function(input, output, session) {
     x <- tryCatch(withCallingHandlers(
       {
         if (length(input$items) < 3) stop("Choose at least 3 items.")
-        if (!length(input$coefficient)) stop("Choose at least one coefficient.")
+        if (input$analysis == "reliability" && !length(input$coefficient)) stop("Choose at least one coefficient.")
         if (sum(is.na(range)) == 1) stop("Fill in both the lowest and the highest possible answer, or neither.")
-        # The advice may use any of the packages, not only the chosen ones.
-        load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
-        second_opinion(
-          data(), input$items, input$coefficient, as.character(input$packages), reverse = input$reverse,
-          range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance),
-          subscales = subscales(), intervals = input$intervals
-        )
+        if (input$analysis == "cfa") {
+          factors <- subscales()
+          if (is.null(factors)) factors <- list(`Factor 1` = input$items)
+          if (length(left <- setdiff(input$items, unlist(factors)))) {
+            stop("Put every item in a factor, or clear it in step 2. Still without a factor: ", so$list_names(left), ".")
+          }
+          load_packages(as.character(input$packages), session)
+          second_opinion_cfa(
+            data(), factors, as.character(input$packages), items_as(), reverse = input$reverse,
+            range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
+          )
+        } else {
+          # The advice may use any of the packages, not only the chosen ones.
+          load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
+          second_opinion(
+            data(), input$items, input$coefficient, as.character(input$packages), reverse = input$reverse,
+            range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance),
+            subscales = subscales(), intervals = input$intervals
+          )
+        }
       },
       warning = function(w) {
         found <<- unique(c(found, conditionMessage(w)))
@@ -242,6 +296,7 @@ server <- function(input, output, session) {
     warnings(found)
     used(settings())
     for (id in names(so$checklist)) updateRadioButtons(session, id, selected = character(0))
+    for (id in names(so$cfa_checklist)) updateRadioButtons(session, paste0("cfa_", id), selected = character(0))
     item_table(NULL)
     result(x)
     if (!is.null(x)) session$sendCustomMessage("show_results", TRUE)
@@ -251,8 +306,10 @@ server <- function(input, output, session) {
 
   answered <- reactive({
     req(result())
-    answers <- Filter(function(v) length(v) == 1 && nzchar(v),
-                      stats::setNames(lapply(names(so$checklist), function(id) input[[id]]), names(so$checklist)))
+    cfa <- inherits(result(), "second_opinion_cfa")
+    ids <- names(if (cfa) so$cfa_checklist else so$checklist)
+    answers <- lapply(stats::setNames(ids, ids), function(id) input[[paste0(if (cfa) "cfa_", id)]])
+    answers <- Filter(function(v) length(v) == 1 && nzchar(v), answers)
     so$update_advice(result(), answers)
   })
 
