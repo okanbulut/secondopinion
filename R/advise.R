@@ -86,15 +86,15 @@ checklist <- list(
   reversed_ok = list(question = "Are all reversed items marked?", choices = c("yes", "no"))
 )
 
-check_answers <- function(answers) {
+check_answers <- function(answers, questions = checklist) {
   answers <- as.list(answers)
-  bad <- setdiff(names(answers), names(checklist))
+  bad <- setdiff(names(answers), names(questions))
   if (length(bad) || (length(answers) && is.null(names(answers)))) {
-    stop("`answers` can only hold ", list_names(names(checklist)), ".", call. = FALSE)
+    stop("`answers` can only hold ", list_names(names(questions)), ".", call. = FALSE)
   }
   for (n in names(answers)) {
-    if (!isTRUE(answers[[n]] %in% checklist[[n]]$choices)) {
-      stop("The answer for `", n, "` must be one of: ", list_names(checklist[[n]]$choices), ".", call. = FALSE)
+    if (!isTRUE(answers[[n]] %in% questions[[n]]$choices)) {
+      stop("The answer for `", n, "` must be one of: ", list_names(questions[[n]]$choices), ".", call. = FALSE)
     }
   }
   answers
@@ -224,9 +224,9 @@ outlier_note <- function(data, tolerance) {
 #' Updates the suggestion without running the comparison again. In an
 #' interactive session, any question you leave out is asked.
 #'
-#' @param x The output of [second_opinion()].
-#' @param ... Answers, such as `one_thing = "yes"`. See [advise()] for the
-#'   questions and choices.
+#' @param x The output of [second_opinion()] or [second_opinion_cfa()].
+#' @param ... Answers, such as `one_thing = "yes"`. See [advise()] and
+#'   [second_opinion_cfa()] for the questions and choices.
 #' @return `x` with new advice.
 #' @examplesIf all(engine_info()$installed)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -236,18 +236,20 @@ outlier_note <- function(data, tolerance) {
 #' @export
 answer_checklist <- function(x, ...) {
   answers <- x$advice$answers
-  new <- check_answers(list(...))
+  questions <- if (inherits(x, "second_opinion_cfa")) cfa_checklist else checklist
+  new <- check_answers(list(...), questions)
   answers[names(new)] <- new
   if (interactive()) {
-    for (n in setdiff(names(checklist), names(answers))) {
-      pick <- utils::menu(gsub("_", " ", checklist[[n]]$choices), title = checklist[[n]]$question)
-      if (pick) answers[[n]] <- checklist[[n]]$choices[pick]
+    for (n in setdiff(names(questions), names(answers))) {
+      pick <- utils::menu(gsub("_", " ", questions[[n]]$choices), title = questions[[n]]$question)
+      if (pick) answers[[n]] <- questions[[n]]$choices[pick]
     }
   }
   update_advice(x, answers)
 }
 
 update_advice <- function(x, answers) {
-  x$advice <- advise(x$data, x$checks, answers, x$tolerance)
+  x$advice <- if (inherits(x, "second_opinion_cfa")) advise_cfa(x, answers)
+    else advise(x$data, x$checks, answers, x$tolerance)
   x
 }

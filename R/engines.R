@@ -144,7 +144,7 @@ definition_of <- function(coefficient, settings) {
 }
 
 # Runs the lines and returns the estimate, or NA with the reason. An interval
-# has two numbers.
+# has two numbers. With size = NULL, the last value is returned as it is.
 evaluate_lines <- function(lines, items, size = 1) {
   restore <- keep_random_state()
   on.exit(restore())
@@ -154,7 +154,7 @@ evaluate_lines <- function(lines, items, size = 1) {
   warnings <- character()
   env <- new.env(parent = baseenv())
   env$items <- items
-  nothing <- rep(NA_real_, size)
+  nothing <- if (!is.null(size)) rep(NA_real_, size)
   value <- nothing
   message <- ""
   utils::capture.output(tryCatch(
@@ -171,12 +171,14 @@ evaluate_lines <- function(lines, items, size = 1) {
       message <<- conditionMessage(e)
     }
   ))
-  value <- suppressWarnings(as.numeric(value))
-  if (length(value) != size) value <- nothing
+  if (!is.null(size)) {
+    value <- suppressWarnings(as.numeric(value))
+    if (length(value) != size) value <- nothing
+  }
   failed <- grepl("not converge|no convergence|did not converge|solution has NOT been found", warnings)
   if (any(failed)) value <- nothing
   if (!nzchar(message)) message <- clean_text(unique(warnings))
-  if (!all(is.finite(value)) && !nzchar(message)) message <- "The package gave no number."
+  if ((is.null(value) || !is.null(size) && !all(is.finite(value))) && !nzchar(message)) message <- "The package gave no number."
   list(value = value, message = clean_text(message))
 }
 

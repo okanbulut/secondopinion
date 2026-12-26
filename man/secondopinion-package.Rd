@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Runs one analysis through several R packages, compares the results and reports whether they agree. This version covers coefficient alpha and omega for one scale, using 'psych', 'semTools', 'MBESS', 'ltm' and 'coefficientalpha'.
+Runs one analysis through several R packages, compares the results and reports whether they agree. This version covers coefficient alpha and omega, using 'psych', 'semTools', 'MBESS', 'ltm' and 'coefficientalpha', and confirmatory factor analysis, using 'lavaan', 'sem' and 'OpenMx'.
 }
 \seealso{
 Useful links:

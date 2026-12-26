@@ -37,3 +37,9 @@ print(second_opinion(msq, c("anxious", "jittery", "nervous", "tense", "upset", r
 hs <- lavaan::HolzingerSwineford1939
 print(second_opinion(hs, paste0("x", 1:9), c("alpha", "omega_hierarchical"), c("psych", "semTools"),
                      subscales = list(visual = paste0("x", 1:3), textual = paste0("x", 4:6), speed = paste0("x", 7:9))))
+
+# Confirmatory factor analysis
+hs <- lavaan::HolzingerSwineford1939
+three <- list(visual = paste0("x", 1:3), textual = paste0("x", 4:6), speed = paste0("x", 7:9))
+print(second_opinion_cfa(hs, three, c("lavaan", "sem", "OpenMx"), tolerance = .001))
+print(second_opinion_cfa(d4, list(first = 1:3, second = 4:6), c("lavaan", "OpenMx"), items_as = "ordered"))

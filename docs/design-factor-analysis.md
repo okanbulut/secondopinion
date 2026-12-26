@@ -82,6 +82,7 @@ second_opinion_cfa(mydata, factors = list(verbal = 1:4, speed = 5:8), packages =
 | Scaling before rotation | Some rotations first give every item the same weight |
 | Several solutions | Rotation can stop at different answers. More random starts test this |
 | n or n - 1 | sem and lavaan differ in chi-square |
+| CFI above 1 | OpenMx reports a CFI above 1 when a model fits very well, and lavaan and sem stop at 1 (found while building) |
 | Baseline model | CFI depends on the model it is compared with |
 | Items as numbers or ordered categories | Polychoric against ordinary correlations |
 
@@ -113,7 +114,7 @@ Each step ends with something to try. Tests use data with known loadings, and pu
 
 ## Risks
 
-- **OpenMx is large and slow to load.** If it fails the browser test, sem and lavaan still give a CFA comparison.
+- **OpenMx has no browser version**, as the [browser test](browser-test.md) found. sem and lavaan still give a CFA comparison on the website. OpenMx stays in the R package, and later in the Shiny app.
 - **Two packages can share code.** psych and lavaan both offer rotations based on the GPArotation methods, so agreement on a rotation is weaker evidence. The page will say so.
 - **Long tables.** Twelve items and three factors in three packages is 108 loadings. The page leads with the gaps, not the tables.
 

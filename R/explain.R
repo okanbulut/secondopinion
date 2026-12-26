@@ -204,6 +204,9 @@ setting_words <- list(
   group_items = c(found = "worked out from the data which items go together",
                   given = "used the subscales you gave"),
   auto_reverse = c(yes = "reversed items that ran against the rest", no = "left every item as it was"),
+  sample = c(n = "used the number of people for chi-square",
+             n_minus_1 = "used the number of people minus one for chi-square"),
+  cfi = c(open = "lets CFI go above 1", capped = "never reports a CFI above 1"),
   estimator = c(minres = "used minimum residuals", likelihood = "used maximum likelihood")
 )
 
