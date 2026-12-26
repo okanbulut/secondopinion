@@ -105,6 +105,8 @@ try {
     const values = await app.locator(".comparison .value").allTextContents();
     check(JSON.stringify(values) === JSON.stringify(s.values), `${s.packages} ${s.coefficient}: ${values} (ordinary R: ${s.values})`);
     console.log(`     took ${((Date.now() - start) / 1000).toFixed(1)} seconds`);
+    const warned = await app.locator("#results .problem").allInnerTexts();
+    check(warned.length === 0, `no warnings are shown ${warned.join(" | ")}`);
     if (s === expected[0]) {
       slow = false;
       for (const [q, v] of [["ordered", "yes"], ["one_thing", "yes"], ["score", "total"], ["reversed_ok", "yes"]]) await app.check(`#${q} input[value=${v}]`);

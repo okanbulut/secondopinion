@@ -253,8 +253,8 @@ The rules live in `inst/settings/advice_rules.csv`, one row per rule with its so
 What the website test found in Chrome, over a connection held to 25 megabits per second:
 
 - Every number matched ordinary R to three decimals, with all five packages and with both CSV and SPSS files.
-- The first visit was ready after 44 to 51 seconds and downloaded 106 MB. A second visit took 29 to 40 seconds.
-- A 5.3 MB file with 44,000 rows took 72 seconds.
+- The first visit was ready after 23 seconds and downloaded 44 MB. A second visit took 9 seconds. The statistics packages, 50 MB more, download while the visitor picks a file. The first version took 44 to 51 seconds, because it loaded everything before opening.
+- A 5.3 MB file with 44,000 rows took 72 to 104 seconds.
 - No request carried data, and no other website was contacted.
 - The keyboard alone was enough, and nothing scrolled sideways at phone width.
 

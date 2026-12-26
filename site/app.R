@@ -18,7 +18,14 @@ options(secondopinion.load = function(packages, session) {
   options(webr_pkg_repos = paste0(site, "packages"))
   packages <- packages[!vapply(packages, function(p) nzchar(system.file(package = p)), NA)]
   # Found this way because shinylive would otherwise look for webr online.
-  if (length(packages)) asNamespace("webr")$install(packages, repos = paste0(site, "packages"), quiet = TRUE)
+  if (!length(packages)) return()
+  # Its warnings are about how packages are stored, so visitors can't use them.
+  suppressWarnings(asNamespace("webr")$install(packages, repos = paste0(site, "packages"), quiet = TRUE))
+  missing <- packages[!vapply(packages, function(p) nzchar(system.file(package = p)), NA)]
+  if (length(missing)) {
+    stop("These packages could not be downloaded: ", paste(missing, collapse = ", "),
+         ". Check your connection and try again.", call. = FALSE)
+  }
 })
 
 # The name is in a variable because shinylive would otherwise see it and ask the

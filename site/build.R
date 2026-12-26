@@ -30,6 +30,7 @@ files <- paste0(all, "_", known[all, "Version"], ".tgz")
 for (f in files) utils::download.file(file.path(from, f), file.path(to, f), mode = "wb", quiet = TRUE)
 fields <- c("Package", "Version", "Depends", "Imports", "LinkingTo")
 write.dcf(known[all, fields], file.path(to, "PACKAGES"))
+saveRDS(known[all, fields], file.path(to, "PACKAGES.rds"))
 # Largest first, so that the slowest downloads start first.
 files <- files[order(-file.size(file.path(to, files)))]
 writeLines(paste0("[", paste0('"', file.path("packages", place, files), '"', collapse = ",\n"), "]"),
