@@ -1,0 +1,26 @@
+<div id="loading" role="status">
+  <p><strong>Second Opinion is getting ready.</strong></p>
+  <p>Your browser is downloading R and its packages, at least 40 MB. Your data will stay on this device.</p>
+</div>
+<style>
+  #loading {
+    position: fixed; inset: 0; z-index: 10; padding: 20vh 1.5rem 0; background: #fff; color: #34373c;
+    font: 1.25rem/1.5 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+  }
+  #loading p { max-width: 34rem; margin: 0 auto 0.75rem; }
+  #loading strong { color: #1f6b4a; font-size: 1.75rem; }
+</style>
+<script>
+  // Removes the message once the app inside the page can be used.
+  (function check() {
+    function ready(w) {
+      try {
+        if (w.document.querySelector("#example.shiny-bound-input")) return true;
+      } catch (e) { return false; }
+      for (var i = 0; i < w.frames.length; i++) if (ready(w.frames[i])) return true;
+      return false;
+    }
+    if (ready(window)) document.getElementById("loading").remove();
+    else setTimeout(check, 250);
+  })();
+</script>

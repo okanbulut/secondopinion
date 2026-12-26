@@ -241,7 +241,7 @@ The rules live in `inst/settings/advice_rules.csv`, one row per rule with its so
 - "Not sure" about one thing: a suggestion with `final` set to no
 - The user says one factor and the data say two: a conflict is shown and `final` is no
 - More than one factor, total score: omega hierarchical from psych, labelled as one package only
-- More than 10% of rows dropped: a note with a separate coefficientalpha result
+- More than 5% of rows dropped: a note with a separate coefficientalpha result
 - `reversed_ok` is no: no suggestion until the items are fixed
 
 **Stop for review.**

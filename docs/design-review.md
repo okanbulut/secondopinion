@@ -80,7 +80,7 @@ Of the five packages, only psych works it out from the data alone. semTools can 
 
 Every package gets only complete rows, but coefficientalpha is suggested because it can use incomplete rows. As written, its strength would never be used.
 
-**Proposed change:** keep complete rows for the comparison. If more than 10% of rows are dropped, also run coefficientalpha on all rows and show it separately, not as part of the agreement check. For outliers, make the robust suggestion when the robust and ordinary results differ by more than the tolerance on the same rows. The 10% is my starting value.
+**Proposed change:** keep complete rows for the comparison. If more than 5% of rows are dropped, also run coefficientalpha on all rows and show it separately, not as part of the agreement check. For outliers, make the robust suggestion when the robust and ordinary results differ by more than the tolerance on the same rows. I first proposed 10%. Okan lowered it to 5% on Dec 26, 2026.
 
 ### 5. One dataset can match several suggestion rows
 
@@ -121,7 +121,7 @@ Added Dec 26, 2026, after a quick literature scan.
 
 So the limit has a source, but the papers do not show that categorical omega is the better choice beyond it. Showing both omegas, as the rule does, fits the evidence.
 
-**More than 10% of rows dropped.** Bennett (2001) says results are likely to be biased when more than 10% of data are missing, and Schafer (1999) calls 5% or less inconsequential. Both are quoted in [Dong and Peng (2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3701793). They seem to mean missing data in general, not rows dropped. [Madley-Dowd and others (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6547017) argue that the amount missing should not decide the method, because the reason answers are missing matters more. Our limit only decides when to show an extra result, so it is safe either way.
+**More than 5% of rows dropped.** Bennett (2001) says results are likely to be biased when more than 10% of data are missing, and Schafer (1999) calls 5% or less inconsequential. Both are quoted in [Dong and Peng (2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3701793). They seem to mean missing data in general, not rows dropped. [Madley-Dowd and others (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6547017) argue that the amount missing should not decide the method, because the reason answers are missing matters more. Our limit only decides when to show an extra result, so it is safe either way.
 
 This scan used abstracts and web pages. The books and papers by West, Bennett and Schafer were read only as quoted by others.
 

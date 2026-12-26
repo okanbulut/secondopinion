@@ -99,7 +99,7 @@ tolerance = 0.01)
 
 Missing data gets one shared rule: every package analyses the same complete rows by default, and the page says how many rows were dropped. Otherwise the packages could differ only because they handle missing answers differently.
 
-If more than 10% of rows are dropped, coefficientalpha also runs on all rows. That result is shown separately and is not part of the agreement check.
+If more than 5% of rows are dropped, coefficientalpha also runs on all rows. That result is shown separately and is not part of the agreement check.
 
 The first run treats items as numbers in every package. Ordinal alpha appears only when the user asks for it.
 
@@ -169,7 +169,7 @@ Ordinal alpha gets a standing note whenever it appears. It describes hypothetica
 
 The five-option cutoff follows [common guidance](https://www.psicothema.com/pdf/4785.pdf), but experts disagree. Some accept ordinary alpha for items with few options, so the results page shows it as also accepted.
 
-The skewness limit of 2 and the 10% limit for dropped rows are rules of thumb. The [design review](design-review.md#where-the-two-limits-come-from) lists the evidence for and against them.
+The skewness limit of 2 and the 5% limit for dropped rows are rules of thumb. The [design review](design-review.md#where-the-two-limits-come-from) lists the evidence for and against them.
 
 ### Rule: one factor
 

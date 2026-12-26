@@ -114,8 +114,14 @@ test_that("many dropped rows bring a separate result", {
   p <- prepare_data(d, 1:6)
   checks <- list(one_factor = one(), similar_loadings = list(similar = TRUE))
   expect_match(advise(p, checks, yes)$notes, "17% of rows", all = FALSE)
-  q <- prepare_data(example_items(), 1:6)
-  expect_false(any(grepl("of rows", advise(q, checks, yes)$notes)))
+  # The limit is 5%: 15 of 300 rows is fine, 16 is not.
+  drop_first <- function(n) {
+    d <- example_items()
+    d$item1[seq_len(n)] <- NA
+    advise(prepare_data(d, 1:6), checks, yes)$notes
+  }
+  expect_false(any(grepl("of rows", drop_first(15))))
+  expect_match(drop_first(16), "of rows", all = FALSE)
 })
 
 test_that("unusual cases bring a note", {

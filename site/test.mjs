@@ -1,0 +1,196 @@
+// Goes through the website like a visitor and compares it with ordinary R.
+// Usage: node site/test.mjs            tests site/public
+//        node site/test.mjs <address>  tests a running app
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const files = "site/test-files/";
+const shots = "site/test-output/";
+const expected = JSON.parse(fs.readFileSync(files + "expected.json"));
+fs.mkdirSync(shots, { recursive: true });
+let failures = 0;
+const check = (ok, what) => { if (!ok) failures++; console.log(ok ? "ok  " : "FAIL", what); };
+
+// A web server that records every request and shares 25 megabits per second
+// between all downloads, like a normal home connection.
+const requests = [];
+let slow = true, free = 0;
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".wasm": "application/wasm" };
+const server = http.createServer(async (q, r) => {
+  let body = "";
+  for await (const part of q) body += part;
+  requests.push({ method: q.method, url: decodeURIComponent(q.url), body });
+  let file = path.join("site/public", decodeURIComponent(new URL(q.url, "http://x").pathname));
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+  if (!fs.existsSync(file)) return r.writeHead(404).end();
+  const data = fs.readFileSync(file);
+  r.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream",
+    "content-length": data.length, "cache-control": "max-age=600" });
+  for (let i = 0; i < data.length; i += 65536) {
+    const chunk = data.subarray(i, i + 65536);
+    if (slow) {
+      free = Math.max(free, Date.now()) + chunk.length * 8 / 25e6 * 1000;
+      await new Promise((f) => setTimeout(f, free - Date.now()));
+    }
+    r.write(chunk);
+  }
+  r.end();
+});
+let address = process.argv[2];
+if (!address) {
+  await new Promise((f) => server.listen(8008, f));
+  address = "http://localhost:8008/";
+}
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1000, height: 900 }, acceptDownloads: true });
+const page = await context.newPage();
+const outside = new Set(), log = [];
+page.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(u.origin); });
+page.on("console", (m) => log.push(m.text()));
+page.on("pageerror", (e) => log.push("ERROR " + e.message));
+
+// The app sits in a frame on the website, and in the page itself with run_app().
+async function open(p) {
+  const start = Date.now();
+  await p.goto(address);
+  if (!process.argv[2]) check(await p.locator("#loading").isVisible(), "a loading message shows");
+  while (Date.now() - start < 300e3) {
+    for (const f of p.frames()) if (await f.locator("#example.shiny-bound-input").count().catch(() => 0)) {
+      await p.locator("#loading").waitFor({ state: "detached" });
+      return { app: f, seconds: (Date.now() - start) / 1000 };
+    }
+    await p.waitForTimeout(250);
+  }
+  console.log(log.slice(-40).join("\n"));
+  throw new Error("The app did not start.");
+}
+const idle = (a) => a.waitForFunction(() => !document.documentElement.classList.contains("shiny-busy"), null, { timeout: 300e3 });
+// Loading a file clears the old results, so these are new ones.
+const done = (a) => a.locator(".comparison, #problem .problem").first().waitFor({ timeout: 300e3 }).then(() => settle(a));
+const settle = async (a) => { await a.page().waitForTimeout(700); await idle(a); };
+
+try {
+  let { app, seconds } = await open(page);
+  console.log(`First visit: ready after ${seconds.toFixed(1)} seconds.`);
+  slow = false;
+
+  for (const s of expected) {
+    await app.setInputFiles("#file", files + s.file);
+    await app.locator("#items input").first().waitFor();
+    await settle(app);
+    check(await app.locator("#items input:checked").count() === 6, `${s.file}: all six items are picked at first`);
+    await app.check("#reverse input[value=privateword2]");
+    for (const c of await app.locator("#coefficient input").all()) await c.setChecked(s.coefficient.includes(await c.getAttribute("value")));
+    await settle(app);
+    for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(s.packages.includes(await c.getAttribute("value")));
+    await settle(app);
+    const start = Date.now();
+    await app.click("#compare");
+    await done(app);
+    const values = await app.locator(".comparison .value").allTextContents();
+    check(JSON.stringify(values) === JSON.stringify(s.values), `${s.packages} ${s.coefficient}: ${values} (ordinary R: ${s.values})`);
+    console.log(`     took ${((Date.now() - start) / 1000).toFixed(1)} seconds`);
+    if (s === expected[0]) {
+      for (const [q, v] of [["ordered", "yes"], ["one_thing", "yes"], ["score", "total"], ["reversed_ok", "yes"]]) await app.check(`#${q} input[value=${v}]`);
+      await settle(app);
+      console.log("     " + (await app.locator("#advice").innerText()).replaceAll("\n", "\n     "));
+      await page.screenshot({ path: shots + "wide.png", fullPage: true });
+      const text = await app.locator("#versions").innerText();
+      check(s.packages.every((p) => text.includes(p + " ")), text.split("\n")[0]);
+      for (const [id, word] of [["report", "<h1>Second Opinion</h1>"], ["code", "library(secondopinion)"]]) {
+        const [d] = await Promise.all([page.waitForEvent("download", { timeout: 60e3 }), app.click("#" + id)]);
+        await d.saveAs(shots + d.suggestedFilename());
+        check(fs.readFileSync(shots + d.suggestedFilename(), "utf8").includes(word), `${d.suggestedFilename()} downloads`);
+      }
+      await app.uncheck("#items input[value=privateword6]");
+      await settle(app);
+      check((await app.locator("#stale").innerText()).includes("Compare again"), "old results are marked after a change");
+    }
+  }
+
+  for (const c of await app.locator("#coefficient input").all()) await c.setChecked(await c.getAttribute("value") === "categorical_omega");
+  await settle(app);
+  const off = await app.locator("#packages input:disabled").evaluateAll((e) => e.map((i) => i.value));
+  check(["psych", "ltm", "coefficientalpha"].every((p) => off.includes(p)) && !off.includes("semTools"), `greyed out for categorical omega: ${off}`);
+
+  for (const f of ["empty.csv", "notes.docx"]) {
+    await app.setInputFiles("#file", files + f);
+    await app.locator("#problem .problem").waitFor({ timeout: 30e3 });
+    await settle(app);
+    console.log(`     ${f}: ${await app.locator("#problem").innerText()}`);
+    check(!(await app.locator("#compare").isVisible()), `${f} gives a message`);
+    await app.click("#example");
+    await settle(app);
+  }
+  const start = Date.now();
+  await app.setInputFiles("#file", files + "big.csv");
+  await app.getByText("44000 rows").waitFor({ timeout: 60e3 });
+  await settle(app);
+  await app.click("#no_items");
+  await settle(app);
+  for (let i = 1; i <= 6; i++) await app.check(`#items input[value=privateword${i}]`);
+  await app.check("#coefficient input[value=alpha]");
+  await app.uncheck("#coefficient input[value=categorical_omega]");
+  await settle(app);
+  for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(["psych", "semTools"].includes(await c.getAttribute("value")));
+  await settle(app);
+  await app.click("#compare");
+  await done(app);
+  const problem = await app.locator("#problem").innerText();
+  if (problem) console.log("     " + problem);
+  check(await app.locator(".comparison .value").count() === 2, `a ${(fs.statSync(files + "big.csv").size / 1e6).toFixed(1)} MB file gives a result, ${((Date.now() - start) / 1000).toFixed(0)} seconds`);
+
+  // A second visit, at phone width, with the keyboard only.
+  slow = true;
+  const phone = await context.newPage();
+  await phone.setViewportSize({ width: 375, height: 800 });
+  ({ app, seconds } = await open(phone));
+  console.log(`Second visit: ready after ${seconds.toFixed(1)} seconds.`);
+  slow = false;
+  const tabTo = async (selector) => {
+    for (let i = 0; i < 80; i++) {
+      await phone.keyboard.press("Tab");
+      if (await app.evaluate((s) => !!document.activeElement?.matches(s), selector)) return;
+    }
+    throw new Error("The keyboard can't reach " + selector);
+  };
+  await tabTo("#file");
+  const [chooser] = await Promise.all([phone.waitForEvent("filechooser"), phone.keyboard.press("Enter")]);
+  await chooser.setFiles(files + "small.csv");
+  await app.locator("#reverse input").first().waitFor();
+  await settle(app);
+  await tabTo("#reverse input[value=privateword2]");
+  await phone.keyboard.press("Space");
+  await tabTo("#coefficient input[value=omega]");
+  await phone.keyboard.press("Space");
+  await settle(app);
+  await tabTo("#compare");
+  await phone.keyboard.press("Enter");
+  await done(app);
+  const values = await app.locator(".comparison .value").allTextContents();
+  check(JSON.stringify(values) === JSON.stringify(expected[0].values), "the keyboard alone reaches the same results");
+  for (const q of ["ordered", "one_thing", "score", "reversed_ok"]) { await tabTo(`#${q} input`); await phone.keyboard.press("Space"); }
+  await settle(app);
+  check(await app.locator("#advice h2").innerText() !== "", "the keyboard alone answers the questions");
+  const width = await app.evaluate(() => document.documentElement.scrollWidth);
+  check(width <= 375, `no sideways scrolling at phone width (${width})`);
+  await phone.screenshot({ path: shots + "phone.png", fullPage: true });
+
+  if (!process.argv[2]) {
+    const sent = requests.filter((q) => q.method !== "GET" || q.body || /privateword/.test(q.url));
+    check(sent.length === 0, `none of ${requests.length} requests carries data ${sent.map((q) => q.method + " " + q.url)}`);
+  }
+  check(outside.size === 0, `no other website is contacted ${[...outside]}`);
+} catch (e) {
+  check(false, e.message);
+  console.log(log.slice(-40).join("\n"));
+  await page.screenshot({ path: shots + "failed.png", fullPage: true }).catch(() => {});
+}
+await browser.close();
+server.close();
+process.exit(failures ? 1 : 0);

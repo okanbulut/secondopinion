@@ -26,6 +26,7 @@ Suggests:
     psych,
     rsem,
     semTools,
+    shiny,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

@@ -181,7 +181,7 @@ advice_notes <- function(data, suggestion, answers, few, tolerance) {
 }
 
 missing_note <- function(data, tolerance) {
-  if (1 - data$n_used / data$n_total <= 0.10) return(NULL)
+  if (data$n_total - data$n_used <= 0.05 * data$n_total) return(NULL)
   rows <- rowSums(!is.na(data$all_items)) > 0
   r <- run_engine("coefficientalpha", "omega", data$all_items[rows, , drop = FALSE])
   if (r$status != "ok") return(NULL)
@@ -225,41 +225,10 @@ answer_checklist <- function(x, ...) {
       if (pick) answers[[n]] <- checklist[[n]]$choices[pick]
     }
   }
-  x$advice <- advise(x$data, x$checks, answers, x$tolerance)
-  x
+  update_advice(x, answers)
 }
 
-#' @export
-print.so_advice <- function(x, ...) {
-  say <- function(...) cat(strwrap(paste0(...), width = 78, exdent = 2), sep = "\n")
-  label <- function(k) vapply(k, function(i) tolower(coefficient_choices[[i]]$label), "", USE.NAMES = FALSE)
-  if (!is.na(x$headline)) {
-    say(if (x$final) "Best option for your data: " else "First suggestion: ", x$headline,
-        if (x$if_one_thing) ", if the scale measures one thing", ".")
-    say(x$because)
-    for (k in unique(x$values$coefficient)) {
-      v <- x$values[x$values$coefficient == k, ]
-      say("Computed by: ", paste0(v$engine, " ", format_value(v$estimate, 0.01), collapse = ", "),
-          if (length(unique(x$values$coefficient)) > 1) paste0(" (", label(k), ")"), ".")
-    }
-    if (length(x$also_accepted)) say("Also accepted by some experts: ", list_names(label(x$also_accepted)), ".")
-    if (length(x$ruled_out)) say("Ruled out: ", list_names(label(x$ruled_out)), ".")
-  } else {
-    say("No suggestion yet.")
-  }
-  for (conflict in x$conflicts) say("Conflict: ", conflict)
-  if (!is.null(x$if_user_right)) {
-    say("If your answers are right: ", x$if_user_right, ".")
-    say("If the data are right: ", x$if_data_right, ". Think about subscales.")
-  } else {
-    if (length(x$unclear)) say("The data don't give a clear sign. ", paste(x$unclear, collapse = " "))
-  }
-  for (note in x$notes) say("Note: ", note)
-  open <- setdiff(names(checklist), names(x$answers))
-  if (length(open)) {
-    cat("\nConfirm a few things with answer_checklist() to get your final answer:\n")
-    for (n in open) say("- ", checklist[[n]]$question, " ", n, " = ",
-                        paste0('"', checklist[[n]]$choices, '"', collapse = " or "))
-  }
-  invisible(x)
+update_advice <- function(x, answers) {
+  x$advice <- advise(x$data, x$checks, answers, x$tolerance)
+  x
 }
