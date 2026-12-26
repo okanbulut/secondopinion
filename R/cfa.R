@@ -53,10 +53,7 @@ second_opinion_cfa <- function(data, factors, packages = c("lavaan", "sem"), ite
   }
 
   prepared <- prepare_data(data, unlist(factors, use.names = FALSE), reverse, range)
-  if (items_as == "ordered" && max(prepared$n_options) > 10) {
-    stop("These items have more than 10 different answers: ",
-         list_names(names(prepared$items)[prepared$n_options > 10]), ". Treat them as numbers.", call. = FALSE)
-  }
+  check_ordered(prepared, items_as)
   prepared$groups <- lapply(factors, match, names(prepared$items))
   results <- lapply(stats::setNames(packages, packages), run_cfa, data = prepared$items,
                     groups = prepared$groups, settings = list(items_as = items_as))

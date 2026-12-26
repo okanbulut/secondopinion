@@ -7,10 +7,11 @@
 answer_checklist(x, ...)
 }
 \arguments{
-\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}} or \code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
+\item{x}{The output of \code{\link[=second_opinion]{second_opinion()}}, \code{\link[=second_opinion_efa]{second_opinion_efa()}} or
+\code{\link[=second_opinion_cfa]{second_opinion_cfa()}}.}
 
-\item{...}{Answers, such as \code{one_thing = "yes"}. See \code{\link[=advise]{advise()}} and
-\code{\link[=second_opinion_cfa]{second_opinion_cfa()}} for the questions and choices.}
+\item{...}{Answers, such as \code{one_thing = "yes"}. See \code{\link[=advise]{advise()}},
+\code{\link[=second_opinion_efa]{second_opinion_efa()}} and \code{\link[=second_opinion_cfa]{second_opinion_cfa()}} for the questions and choices.}
 }
 \value{
 \code{x} with new advice.

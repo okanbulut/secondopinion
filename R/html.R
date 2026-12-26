@@ -119,7 +119,7 @@ html_line <- function(d, tolerance, agree) {
 }
 
 html_advice <- function(a) {
-  d <- if (inherits(a, "so_cfa_advice")) describe_cfa_advice(a) else describe_advice(a)
+  d <- if (inherits(a, "so_advice")) describe_advice(a) else describe_factor_advice(a)
   c('<section class="advice" aria-live="polite">', paste0("<h2>", esc(d$title), "</h2>"), html_p(d$lines), "</section>")
 }
 

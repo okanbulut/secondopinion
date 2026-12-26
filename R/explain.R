@@ -206,6 +206,12 @@ setting_words <- list(
   auto_reverse = c(yes = "reversed items that ran against the rest", no = "left every item as it was"),
   sample = c(n = "used the number of people for chi-square",
              n_minus_1 = "used the number of people minus one for chi-square"),
+  extraction = c(minres = "used minimum residuals", likelihood = "used maximum likelihood",
+                 principal_axis = "used principal axis factoring", weighted = "used weighted least squares"),
+  rotation = c(oblimin = "rotated with oblimin", geomin = "rotated with geomin",
+               varimax = "rotated with varimax, which keeps factors unrelated", none = "did not rotate the factors"),
+  row_scaling = c(yes = "gave every item the same weight before rotating", no = "rotated the loadings as they were"),
+  starts = c(one = "tried one starting point for the rotation", many = "tried many starting points for the rotation"),
   cfi = c(open = "lets CFI go above 1", capped = "never reports a CFI above 1"),
   estimator = c(minres = "used minimum residuals", likelihood = "used maximum likelihood")
 )

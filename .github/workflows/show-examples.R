@@ -43,3 +43,9 @@ hs <- lavaan::HolzingerSwineford1939
 three <- list(visual = paste0("x", 1:3), textual = paste0("x", 4:6), speed = paste0("x", 7:9))
 print(second_opinion_cfa(hs, three, c("lavaan", "sem", "OpenMx"), tolerance = .001))
 print(second_opinion_cfa(d4, list(first = 1:3, second = 4:6), c("lavaan", "OpenMx"), items_as = "ordered"))
+
+# Exploratory factor analysis
+print(second_opinion_efa(hs, paste0("x", 1:9), 3))
+print(second_opinion_efa(hs, paste0("x", 1:9), 3, c("psych", "lavaan", "EFAtools"), rotation = "oblimin"))
+print(second_opinion_efa(hs, paste0("x", 1:9), 3, c("psych", "EFAtools", "lavaan"))$explanations$sentence)
+print(second_opinion_efa(d4, 1:6, 2, c("psych", "lavaan", "EFAtools"), items_as = "ordered"))

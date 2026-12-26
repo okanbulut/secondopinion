@@ -10,36 +10,24 @@ cfa_checklist <- list(
 
 advise_cfa <- function(x, answers = list()) {
   answers <- check_answers(answers, cfa_checklist)
-  few <- has_few_options(x$data)
-  skewed <- max(x$data$n_options) <= 10 && any(abs(x$data$skew) > 2)
   ordered <- x$inputs$items_as == "ordered"
   fit <- judge_fit(x)
-  conflict <- if (identical(answers$ordered, "no") && few) {
-    paste0("You said the items are not ordered categories, but we found only ", min(x$data$n_options),
-           " response options.")
-  }
-  as_ordered <- !ordered && (few || skewed) && !identical(answers$ordered, "no")
-  as_numbers <- ordered && identical(answers$ordered, "no")
+  how <- ordered_signs(x, answers)
+  conflict <- how$conflict
   explore <- identical(answers$know_groups, "no")
   headline <- if (explore) "exploratory factor analysis"
-    else if (as_ordered) "run this again with the items as ordered categories"
-    else if (as_numbers) "run this again with the items as numbers"
+    else if (how$as_ordered) "run this again with the items as ordered categories"
+    else if (how$as_numbers) "run this again with the items as numbers"
     else fit$headline
   because <- if (explore) {
     "Confirmatory factor analysis tests groups of items you expected. Exploratory factor analysis helps you find them."
-  } else if (as_ordered) {
-    paste0("The items have ", if (few) "4 or fewer response options" else "very lopsided answers",
-           ". Treating them as numbers can make loadings too small.",
-           if (x$data$n_used < 200) " With so few people, results for ordered categories can be unstable too.")
-  } else if (as_numbers) {
-    "You said the items are not ordered categories."
-  }
+  } else how$reason
   structure(list(
-    headline = headline, to_do = explore || as_ordered || as_numbers, because = c(because, fit$reason), fit = fit$result,
+    headline = headline, to_do = explore || how$as_ordered || how$as_numbers, because = c(because, fit$reason), fit = fit$result,
     final = all(names(cfa_checklist) %in% names(answers)) && is.null(conflict) && !is.na(headline),
     conflicts = conflict,
     notes = c(
-      if (as_ordered && !explore && !cfa_installed("OpenMx")) {
+      if (how$as_ordered && !explore && !cfa_installed("OpenMx")) {
         paste("That comparison needs lavaan and OpenMx, and OpenMx is not available here.",
               "You can run it in R with items_as = \"ordered\".")
       },
@@ -113,10 +101,6 @@ describe_cfa <- function(x) {
     )
   })
   why <- x$explanations
-  versions <- Filter(Negate(is.na), vapply(x$results, `[[`, "", "version"))
-  tested <- cfa_settings_table()
-  untested <- versions[versions != tested$tested_version[match(names(versions), tested$engine)]]
-  name <- function(v) list_names(paste(names(v), v))
   list(
     verdict = if (is.na(x$comparison$agree)) {
       "Fewer than two packages gave a result, so there is no second opinion here."
@@ -143,11 +127,7 @@ describe_cfa <- function(x) {
         "For ordered categories, only the loadings and correlations from OpenMx are compared. Its fit measures are not the same kind as lavaan's."
       } else if ("OpenMx" %in% names(ok)) "OpenMx does not give SRMR."
     ),
-    versions = c(
-      if (length(versions)) paste0("Versions: ", name(versions), "."),
-      if (length(untested)) paste0("We have not tested these versions: ", name(untested), "."),
-      "Agreement is not proof. Packages can share the same mistake."
-    )
+    versions = version_lines(x$results, cfa_settings_table())
   )
 }
 
@@ -162,15 +142,16 @@ cfa_loading_table <- function(x) {
 }
 
 # The correlation between each pair of factors, or NULL with one factor.
-cfa_correlation_table <- function(x) {
-  ok <- Filter(function(r) r$status == "ok", x$results)
-  names <- names(x$inputs$factors)
-  if (!length(ok) || length(names) < 2) return(NULL)
-  pairs <- t(utils::combn(names, 2))
-  values <- t(apply(pairs, 1, function(p) vapply(ok, function(r) r$correlations[p[1], p[2]], 1)))
-  if (nrow(values) != nrow(pairs)) values <- t(values)
-  colnames(values) <- names(ok)
-  cbind(data.frame(factors = paste(pairs[, 1], "and", pairs[, 2])), mark_gaps(values, x$tolerance))
+cfa_correlation_table <- function(x) factor_correlations(x$results, length(x$inputs$factors), x$tolerance)
+
+factor_correlations <- function(results, factors, tolerance) {
+  ok <- Filter(function(r) r$status == "ok", results)
+  if (!length(ok) || factors < 2) return(NULL)
+  pairs <- utils::combn(factors, 2)
+  names <- colnames(ok[[1]]$correlations)
+  values <- vapply(ok, function(r) r$correlations[t(pairs)], numeric(ncol(pairs)))
+  values <- matrix(values, ncol(pairs), dimnames = list(NULL, names(ok)))
+  cbind(data.frame(factors = paste(names[pairs[1, ]], "and", names[pairs[2, ]])), mark_gaps(values, tolerance))
 }
 
 mark_gaps <- function(values, tolerance) {
@@ -214,7 +195,7 @@ print.second_opinion_cfa <- function(x, ...) {
   invisible(x)
 }
 
-describe_cfa_advice <- function(a) {
+describe_factor_advice <- function(a) {
   list(
     title = if (is.na(a$headline)) "No suggestion yet."
       else if (a$to_do) paste0(if (a$final) "Best option for your data: " else "First suggestion: ", a$headline, ".")
@@ -226,7 +207,7 @@ describe_cfa_advice <- function(a) {
 
 #' @export
 print.so_cfa_advice <- function(x, ...) {
-  d <- describe_cfa_advice(x)
+  d <- describe_factor_advice(x)
   say(d$title)
   for (line in d$lines) say(line)
   print_open_questions(cfa_checklist, x$answers)

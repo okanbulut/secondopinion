@@ -224,9 +224,10 @@ outlier_note <- function(data, tolerance) {
 #' Updates the suggestion without running the comparison again. In an
 #' interactive session, any question you leave out is asked.
 #'
-#' @param x The output of [second_opinion()] or [second_opinion_cfa()].
-#' @param ... Answers, such as `one_thing = "yes"`. See [advise()] and
-#'   [second_opinion_cfa()] for the questions and choices.
+#' @param x The output of [second_opinion()], [second_opinion_efa()] or
+#'   [second_opinion_cfa()].
+#' @param ... Answers, such as `one_thing = "yes"`. See [advise()],
+#'   [second_opinion_efa()] and [second_opinion_cfa()] for the questions and choices.
 #' @return `x` with new advice.
 #' @examplesIf all(engine_info()$installed)
 #' d <- read_data(system.file("extdata", "example.csv", package = "secondopinion"))
@@ -236,7 +237,7 @@ outlier_note <- function(data, tolerance) {
 #' @export
 answer_checklist <- function(x, ...) {
   answers <- x$advice$answers
-  questions <- if (inherits(x, "second_opinion_cfa")) cfa_checklist else checklist
+  questions <- checklist_of(x)
   new <- check_answers(list(...), questions)
   answers[names(new)] <- new
   if (interactive()) {
@@ -248,8 +249,15 @@ answer_checklist <- function(x, ...) {
   update_advice(x, answers)
 }
 
+checklist_of <- function(x) {
+  if (inherits(x, "second_opinion_cfa")) cfa_checklist
+    else if (inherits(x, "second_opinion_efa")) efa_checklist
+    else checklist
+}
+
 update_advice <- function(x, answers) {
   x$advice <- if (inherits(x, "second_opinion_cfa")) advise_cfa(x, answers)
+    else if (inherits(x, "second_opinion_efa")) advise_efa(x, answers)
     else advise(x$data, x$checks, answers, x$tolerance)
   x
 }
