@@ -1,4 +1,5 @@
 Service Worker registered
+Service Worker registered
 %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
 WebR is using `PostMessage` communication channel, nested R REPLs are not available.
 preload echo:

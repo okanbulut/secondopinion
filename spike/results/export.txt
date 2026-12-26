@@ -9,8 +9,8 @@ Installed assets:
 • (None)
 # A tibble: 0 × 3
 # ℹ 3 variables: version <chr>, path <chr>, is_assets_version <lgl>
-Downloading  30% ■■■■■■■■■■                        2s
-Downloading  62% ■■■■■■■■■■■■■■■■■■■■              1s
+Downloading  31% ■■■■■■■■■■                        2s
+Downloading  61% ■■■■■■■■■■■■■■■■■■■               1s
 Downloading 100% ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   0s
 
 ✔ Updated metadata database: 6.96 MB in 10 files.
