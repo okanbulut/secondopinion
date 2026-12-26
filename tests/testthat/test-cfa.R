@@ -163,3 +163,9 @@ test_that("the code for each package runs on its own and in any order", {
   if ("package:OpenMx" %in% search()) detach("package:OpenMx")
   expect_equal(max(value$loadings), max(x$results$lavaan$loadings), tolerance = 1e-6)
 })
+
+test_that("each row of a table gets its own verdict", {
+  values <- cbind(a = c(.50, .60, .70), b = c(.50, .65, .705))
+  expect_identical(mark_gaps(values, .01)$gap, c("agree", "differ", "agree"))
+  expect_identical(mark_gaps(values[, 1, drop = FALSE], .01)$gap, rep("", 3))
+})

@@ -1,7 +1,7 @@
 engine,setting,default,allowed,tested_version,source
-lavaan,items_as,numbers,numbers|ordered,0.7.3,lavaan::cfa help
-lavaan,sample,n,n|n_minus_1,0.7.3,lavaan::lavOptions help (likelihood)
-lavaan,cfi,capped,capped,0.7.3,lavaan::fitMeasures help
+lavaan,items_as,numbers,numbers|ordered,0.7.3|0.7.4,lavaan::cfa help
+lavaan,sample,n,n|n_minus_1,0.7.3|0.7.4,lavaan::lavOptions help (likelihood)
+lavaan,cfi,capped,capped,0.7.3|0.7.4,lavaan::fitMeasures help
 sem,items_as,numbers,numbers,3.1.16,sem::sem help
 sem,sample,n_minus_1,n|n_minus_1,3.1.16,sem::sem help
 sem,cfi,capped,capped,3.1.16,sem::summary.objectiveML code

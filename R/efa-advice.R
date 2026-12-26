@@ -132,7 +132,8 @@ efa_method <- function(r) {
 
 version_lines <- function(results, tested) {
   versions <- Filter(Negate(is.na), vapply(results, `[[`, "", "version"))
-  untested <- versions[versions != tested$tested_version[match(names(versions), tested$engine)]]
+  known <- strsplit(tested$tested_version[match(names(versions), tested$engine)], "|", fixed = TRUE)
+  untested <- versions[!mapply(`%in%`, versions, known)]
   name <- function(v) list_names(paste(names(v), v))
   c(
     if (length(versions)) paste0("Versions: ", name(versions), "."),
