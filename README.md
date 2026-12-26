@@ -28,7 +28,7 @@ Give your `subscales` to compare each one and to get omega hierarchical from two
 
 - [Design](docs/design.md): the version 1 design. It is the source of truth.
 - [Design review](docs/design-review.md): what the open checks found, and the changes that followed.
-- [Factor analysis design](docs/design-factor-analysis.md): the proposal for version 2, waiting for approval.
+- [Factor analysis design](docs/design-factor-analysis.md): version 2, approved.
 - [Build plan](docs/build-plan.md): the order of work.
 - [Published examples](docs/published-examples.md): how our numbers compare with three papers.
 - [Browser test](docs/browser-test.md): results of Stage A.

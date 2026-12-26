@@ -1,17 +1,16 @@
 package	version	what	value	load_s	run_s	message
-psych	2.6.9	alpha	0.700434060401	0.04	0.016	
-psych	2.6.9	omega total	0.814072778738	0.04	0.048	
-psych	2.6.9	omega hierarchical	0.516264276119	0.04	0.033	
-ltm	1.2.0	alpha	0.700434060401	0.88	0.00099999999999989	
-semTools	0.5.10	alpha	0.700434060401	0.079	0.115	
-semTools	0.5.10	omega	0.701017739421	0.079	0.0529999999999999	
-semTools	0.5.10	categorical omega	0.776609596228	0.079	0.157	
-semTools	0.5.10	robust CFI, ordered items	1.000000000000	0.079	0.154	
-coefficientalpha	0.7.2	alpha, default	0.743391087876	0.00499999999999989	0.0340000000000003	
-coefficientalpha	0.7.2	alpha, all cases equal	0.700434060401	0.00499999999999989	0.00800000000000001	
-coefficientalpha	0.7.2	omega, default	0.756546976256	0.00499999999999989	0.0829999999999997	
-MBESS	5.0.1	alpha	0.700434061580	0.004	0.0630000000000006	
-MBESS	5.0.1	omega	0.710561042996	0.004	0.0970000000000004	
-MBESS	5.0.1	categorical omega	NA	0.004	0.077	could not find function "lavaan"
-MBESS	5.0.1	categorical omega, lavaan attached	0.776609597025	0.004	0.191999999999999	
-haven	2.6.1	SPSS file, sum of all answers	5482.000000000000	0.0949999999999998	0.00499999999999989	
+lavaan	0.6.17	CFA chi-square	27.802687839284	0.097	0.136	
+lavaan	0.6.17	CFA CFI	0.994229131426	0.097	0.005	
+sem	3.1.15	CFA chi-square	27.733181119746	1.37	0.0459999999999998	
+sem	3.1.15	CFA CFI	0.994319636426	1.37	0.004	
+sem	3.1.15	CFA loading of x1	0.777430570036	1.37	0.00199999999999978	
+OpenMx	2.21.11	CFA chi-square	27.802687592979	0.442	0.393	
+OpenMx	2.21.11	CFA CFI	0.994229131798	0.442	0.000999999999999446	
+psych	2.4.1	EFA defaults, communalities	4.024121178880	0.0210000000000008	0.0299999999999994	
+psych	2.4.1	EFA defaults, largest loading	0.762539716088	0.0210000000000008	0.0119999999999996	
+stats	4.3.3	factanal, largest loading	0.755602962069	0	0.00399999999999956	
+lavaan	0.6.17	EFA defaults, largest loading	0.748343549995	0.097	0.338	
+EFAtools	none	EFA defaults, communalities	NA	0.000999999999999446	0.00100000000000033	there is no package called 'EFAtools'
+EFAtools	none	EFA ML oblimin, largest loading	NA	0.000999999999999446	0	there is no package called 'EFAtools'
+EFAtools	none	parallel analysis	NA	0.000999999999999446	0.000999999999999446	there is no package called 'EFAtools'
+psych	2.4.1	parallel analysis	3.000000000000	0.0210000000000008	0.367	

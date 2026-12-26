@@ -1,14 +1,9 @@
-# Fixed test data: 300 people, 6 items, one factor.
+# Fixed test data: 400 people, 9 items, three related factors.
 set.seed(2026)
-f <- rnorm(300)
-load <- c(.8, .8, .7, .6, .5, .4)
-z <- sapply(load, function(l) l * f + sqrt(1 - l^2) * rnorm(300))
-cut_at <- function(z, b) as.data.frame(apply(z, 2, function(v) as.integer(cut(v, c(-Inf, b, Inf)))))
-d5 <- cut_at(z, c(-1.5, -.5, .5, 1.5))
-d4 <- cut_at(z, c(-1, 0, 1))
-# A few people answer at random extremes, so the robust default has something to do.
-d5[1:12, ] <- matrix(sample(c(1L, 5L), 72, replace = TRUE), 12)
-names(d5) <- names(d4) <- paste0("item", 1:6)
-write.csv(d5, "app/d5.csv", row.names = FALSE)
-write.csv(d4, "app/d4.csv", row.names = FALSE)
-haven::write_sav(d5, "app/d5.sav")
+r <- matrix(.3, 3, 3); diag(r) <- 1
+f <- matrix(rnorm(1200), 400) %*% chol(r)
+load <- c(.8, .7, .6, .75, .7, .65, .8, .6, .5)
+z <- sapply(1:9, function(i) load[i] * f[, (i - 1) %/% 3 + 1] + sqrt(1 - load[i]^2) * rnorm(400))
+z <- apply(z, 2, function(v) as.integer(cut(v, c(-Inf, -1.5, -.5, .5, 1.5, Inf))))
+colnames(z) <- paste0("x", 1:9)
+write.csv(z, "app/d.csv", row.names = FALSE)

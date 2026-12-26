@@ -1,6 +1,6 @@
 # Second Opinion version 2 design: factor analysis
 
-Dec 26, 2026. Status: **waiting for Okan's approval. No code has been written.**
+Dec 26, 2026. Status: **approved by Okan on Dec 26, 2026.**
 
 Version 2 does for factor analysis what version 1 does for reliability: run one analysis through several packages, compare the results and explain differences with tested reruns. It keeps the decisions already made: agreement within .01 by default, users can only make it stricter, a first guess from the data followed by a checklist, no AI, and the same complete rows for every package.
 

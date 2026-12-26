@@ -1,3 +1,3 @@
 # Browser test
 
-Throwaway code for Stage A of the build plan. It is not part of the package. Results are in `docs/browser-test.md`.
+Throwaway code that runs the same calls in ordinary R and in a browser. It is not part of the package. It now holds the factor analysis packages. The first version tested the reliability packages (`docs/browser-test.md`).

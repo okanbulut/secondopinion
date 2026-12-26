@@ -1,7 +1,7 @@
 name: Browser test
 on:
   push:
-    branches: [browser-test]
+    branches: [stage-j-factor-browser]
     paths: ["spike/**", ".github/workflows/browser-test.yaml"]
 permissions:
   contents: write
@@ -21,10 +21,11 @@ jobs:
         with:
           node-version: 22
       - name: Install R packages
-        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "readr"))' 2>&1 | tail -30
+        run: Rscript -e 'install.packages(c("shiny", "shinylive", "psych", "GPArotation", "lavaan", "EFAtools", "sem", "OpenMx"))' 2>&1 | tail -30
       - name: Ordinary R
         run: |
           mkdir -p results
+          rm -f app/d4.csv app/d5.csv app/d5.sav
           Rscript make_data.R
           Rscript reference.R
       - name: Build the site
@@ -43,5 +44,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results app/*.csv app/*.sav
+          git add -A results app
           git commit -m "Browser test results" && git push || true
