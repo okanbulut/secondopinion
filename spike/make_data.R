@@ -1,7 +1,0 @@
-set.seed(2026)
-t <- rnorm(600)
-b <- seq(-1.5, 1.5, length.out = 8); a <- c(1, 1.4, .8, 1.2, 1.8, .9, 1.1, 1.5)
-z <- sapply(1:8, function(i) as.integer(runif(600) < plogis(a[i] * (t - b[i]))))
-o <- sapply(1:6, function(i) as.integer(cut(a[i] * t + rlogis(600), c(-Inf, -1.5, 0, 1.5, Inf))) - 1L)
-colnames(z) <- paste0("b", 1:8); colnames(o) <- paste0("o", 1:6)
-write.csv(cbind(z, o), "app/d.csv", row.names = FALSE)

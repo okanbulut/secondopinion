@@ -1,0 +1,23 @@
+engine,items_as,rotation,setting,default,allowed,tested_version,source
+psych,any,any,rotation,oblimin,oblimin|varimax|none,2.6.9,psych::fa help
+psych,any,any,extraction,minres,minres|likelihood|principal_axis,2.6.9,psych::fa help (fm)
+psych,any,any,starts,one,one|many,2.6.9,psych::fa help (n.rotations)
+psych,any,oblimin,row_scaling,no,no,2.6.9,compared with lavaan and EFAtools
+psych,any,varimax,row_scaling,yes,yes,2.6.9,stats::varimax help
+factanal,numbers,any,rotation,varimax,varimax|oblimin|none,4.6.2,stats::factanal help
+factanal,numbers,any,extraction,likelihood,likelihood,4.6.2,stats::factanal help
+factanal,numbers,any,starts,one,one|many,4.6.2,GPArotation::oblimin help (randomStarts)
+factanal,numbers,oblimin,row_scaling,no,no|yes,4.6.2,GPArotation::oblimin help (normalize)
+factanal,numbers,varimax,row_scaling,yes,yes,4.6.2,stats::varimax help
+lavaan,any,any,rotation,geomin,geomin|oblimin|varimax|none,0.7.3|0.7.4,lavaan::efa help
+lavaan,numbers,any,extraction,likelihood,likelihood|minres,0.7.3|0.7.4,lavaan::efa help (estimator)
+lavaan,ordered,any,extraction,weighted,weighted|minres,0.7.3|0.7.4,lavaan::efa help (estimator)
+lavaan,any,any,starts,many,many|one,0.7.3|0.7.4,lavaan::efa options (rstarts)
+lavaan,any,oblimin,row_scaling,no,no|yes,0.7.3|0.7.4,lavaan::efa options (row_weights)
+lavaan,any,geomin,row_scaling,no,no|yes,0.7.3|0.7.4,lavaan::efa options (row_weights)
+lavaan,any,varimax,row_scaling,yes,yes,0.7.3|0.7.4,compared with stats::varimax
+EFAtools,any,any,rotation,none,none|oblimin|varimax,1.1.0,EFAtools::EFA help
+EFAtools,any,any,extraction,principal_axis,principal_axis|likelihood|minres,1.1.0,EFAtools::EFA help (method)
+EFAtools,any,any,starts,many,many|one,1.1.0,EFAtools::EFA help (random_starts)
+EFAtools,any,oblimin,row_scaling,yes,yes|no,1.1.0,EFAtools::EFA help (normalize)
+EFAtools,any,varimax,row_scaling,yes,yes|no,1.1.0,EFAtools::EFA help (normalize)

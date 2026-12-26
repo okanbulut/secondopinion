@@ -1,0 +1,18 @@
+suppressPackageStartupMessages(library(secondopinion)); so <- asNamespace("secondopinion")
+show <- function(l, e) { cat("\n########", l, "\n"); t <- system.time(try(print(e)))[3]; cat("SEC", t, "\n") }
+L <- psych::lsat6; S <- as.data.frame(mirt::Science)
+K <- as.data.frame(mirt::SAT12)[1:15]; key <- c(1,4,5,2,3,1,2,1,3,1,2,4,2,1,5)
+for (m in c("Rasch","2PL")) { r <- so$run_irt("mirt", prepare_data(L,1:5)$items, m); cat(m, r$status, r$message, "\n"); str(r[setdiff(names(r),"call")], vec.len=6) }
+r <- so$run_irt("TAM", prepare_data(S,1:4)$items, "GPCM"); str(r[-6], vec.len=8)
+show("Rasch 3", second_opinion_irt(L, 1:5, "Rasch"))
+show("Rasch eRm", second_opinion_irt(L, 1:5, "Rasch", c("mirt","eRm")))
+show("2PL", second_opinion_irt(L, 1:5, "2PL"))
+show("2PL SAT", second_opinion_irt(K, 1:15, "2PL", key = key, tolerance=.001))
+show("3PL SAT", x <- second_opinion_irt(K, 1:15, "3PL", c("mirt","ltm"), key = key, answers=list(guessing="yes")))
+show("GRM", second_opinion_irt(S, 1:4, packages=c("mirt","ltm")))
+show("PCM", second_opinion_irt(S, 1:4, "PCM", c("mirt","TAM","eRm")))
+show("PCM ltm", second_opinion_irt(S, 1:4, "PCM", c("mirt","TAM","ltm")))
+show("GPCM", second_opinion_irt(S, 1:4, "GPCM"))
+S$Work <- pmin(S$Work, 3)
+show("GPCM mixed", second_opinion_irt(S, 1:4, "GPCM")); show("PCM mixed", second_opinion_irt(S, 1:4, "PCM", c("TAM","ltm","eRm"))); show("GRM mixed", second_opinion_irt(S, 1:4, "GRM", c("mirt","ltm")))
+cat(report_sentence(x), "\n"); code <- report_code(x); cat(code)

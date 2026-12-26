@@ -1,0 +1,186 @@
+<div id="loading">
+  <p class="status" role="status"><strong>Second Opinion is getting ready.</strong>
+    The first visit takes about half a minute. Your data will stay on this device.</p>
+  <div id="story" data-scene="1">
+    <svg viewBox="0 0 640 340" aria-hidden="true">
+      <polygon class="hexagon" points="320,8 460.3,89 460.3,251 320,332 179.7,251 179.7,89"/>
+      <g class="suitcase">
+        <path d="M290 246v-22h60v22" fill="none"/>
+        <rect x="215" y="246" width="210" height="80" rx="10"/>
+        <path class="sock" d="M425 262h34v18h-22M215 300h-26v-16"/>
+        <text x="320" y="302">R</text>
+      </g>
+      <g class="who first"><g class="act">
+        <path class="bubble" d="M-59.8 45.1A75 75 0 1 1 -20.1 72.3L-56 88Z"/>
+        <g class="face">
+          <g class="eyes"><circle cx="-22" cy="-20" r="7"/><circle cx="22" cy="-20" r="7"/></g>
+          <path class="mouth smile" d="M-16 2q16 16 32 0"/><path class="mouth oh" d="M-7 6a7 8 0 1 0 14 0a7 8 0 1 0 -14 0"/><path class="mouth shout" d="M-18 0h36l-6 14h-24z"/>
+          <text y="48">.70</text>
+        </g></g>
+        <text class="label" y="118">one factor</text>
+      </g>
+      <g class="who second"><g class="act">
+        <path class="bubble" d="M59.8 45.1A75 75 0 1 0 20.1 72.3L56 88Z"/>
+        <g class="face">
+          <g class="eyes"><circle cx="-22" cy="-20" r="7"/><circle cx="22" cy="-20" r="7"/></g>
+          <path class="mouth smile" d="M-16 2q16 16 32 0"/><path class="mouth oh" d="M-7 6a7 8 0 1 0 14 0a7 8 0 1 0 -14 0"/><path class="mouth shout" d="M-18 0h36l-6 14h-24z"/>
+          <text class="before" y="48">.81</text><text class="after" y="48">.71</text>
+        </g></g>
+        <text class="label" y="118">four factors</text>
+      </g>
+      <path class="lens" d="M320 105.6A75 75 0 0 1 320 220.4A75 75 0 0 1 320 105.6Z"/>
+      <g class="notes"><text x="300" y="80">*</text><text x="336" y="62">†</text><text x="318" y="44">‡</text><text x="352" y="92">§</text><text x="284" y="52">¶</text></g>
+      <g class="pencil"><g class="act">
+        <path d="M-20 -60h40v110l-20 40l-20 -40z"/><path d="M-20 -60v-16q20 -14 40 0v16z" class="rubber"/><path d="M-7 76l7 14l7 -14z" class="tip"/>
+        <circle cx="-8" cy="-28" r="4" class="tip"/><circle cx="8" cy="-28" r="4" class="tip"/><path d="M-7 -8q7 -7 14 0" class="line"/>
+        <path class="sweat" d="M32 -52q9 13 0 16q-9 -3 0 -16"/><text x="0" y="-94">?</text>
+      </g></g>
+      <g class="glass"><circle r="44"/><path d="M31 31l42 42"/></g>
+    </svg>
+    <p class="caption"></p>
+    <button type="button">Pause the story</button>
+  </div>
+</div>
+<style>
+  #loading {
+    position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 5vh 1.5rem 2rem; background: #fff; color: #34373c;
+    font: 1.125rem/1.5 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif; text-align: center;
+  }
+  #loading p { max-width: 34rem; margin: 0 auto; text-wrap: balance; }
+  #loading strong { display: block; color: #1f6b4a; font-size: 1.75rem; line-height: 1.2; margin-bottom: 0.5rem; }
+  #story { max-width: 40rem; margin: 3vh auto 0; }
+  #story svg { display: block; width: 100%; overflow: hidden; }
+  #story .caption { min-height: 5.5rem; padding-top: 1rem; font-size: 1.375rem; line-height: 1.35; text-wrap: balance; }
+  #story button { font: inherit; font-size: 1rem; color: #1f6b4a; background: #fff; border: 2px solid #1f6b4a; border-radius: 0.25rem; min-height: 2.75rem; padding: 0 1rem; cursor: pointer; }
+  #story button:focus-visible { outline: 3px solid #34373c; outline-offset: 3px; }
+  #story text { font-weight: 700; font-size: 34px; text-anchor: middle; fill: #1f6b4a; stroke: none; }
+  #story svg > *, #story .label, #story .mouth, #story .face, #story .before, #story .after { transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.4s; }
+  #story .act, #story .eyes { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.4s; }
+  #story .bubble, #story .suitcase rect, #story .suitcase path { fill: #fff; stroke: #1f6b4a; stroke-width: 9; stroke-linejoin: round; }
+  #story .suitcase rect { fill: #e3f1e9; }
+  #story .suitcase path { fill: none; }
+  #story .suitcase .sock { stroke: #9c3d00; stroke-linecap: round; }
+  #story .eyes { fill: #34373c; }
+  #story .mouth { fill: none; stroke: #34373c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s; }
+  #story .oh, #story .shout { fill: #34373c; }
+  #story .label { font-size: 26px; opacity: 0; }
+  #story .hexagon { fill: #e3f1e9; stroke: #1f6b4a; stroke-width: 12; stroke-linejoin: round; opacity: 0; transform: scale(0.7); transform-origin: 320px 170px; }
+  #story .lens { fill: #34373c; stroke: #1f6b4a; stroke-width: 9; opacity: 0; transition: opacity 0.3s; }
+  #story .after, #story .notes, #story .suitcase { opacity: 0; }
+  #story .suitcase { transform: translateY(120px); }
+  #story .notes text { fill: #9c3d00; font-size: 40px; transform-box: fill-box; transform-origin: 50% 200%; }
+  #story .pencil { transform: translate(320px, 520px); }
+  #story .pencil path { fill: #e3f1e9; stroke: #34373c; stroke-width: 5; stroke-linejoin: round; }
+  #story .pencil .rubber { fill: #a9d0bb; } #story .pencil .tip { fill: #34373c; } #story .pencil .line { fill: none; stroke-linecap: round; }
+  #story .pencil .sweat { fill: #a9d0bb; stroke-width: 3; }
+  #story .pencil text { font-size: 48px; fill: #34373c; }
+  #story .glass { transform: translate(720px, 60px); fill: #a9d0bb55; stroke: #34373c; stroke-width: 9; stroke-linecap: round; }
+  #story .first { transform: translate(320px, 160px); }
+  #story .second { transform: translate(760px, 160px); }
+
+  /* 1: one proud package */
+  #story[data-scene="1"] .smile, #story[data-scene="5"] .smile, #story[data-scene="6"] .smile { opacity: 1; }
+  #story[data-scene="1"] .first .act { animation: hop 1.1s ease-in-out infinite; }
+  /* 2: a second one walks in */
+  #story:not([data-scene="1"]) .first { transform: translate(190px, 160px); }
+  #story:not([data-scene="1"]) .second { transform: translate(450px, 160px); }
+  #story[data-scene="2"] .first .oh, #story[data-scene="2"] .second .smile { opacity: 1; }
+  #story[data-scene="2"] .second .act { animation: hop 0.7s ease-in-out 3; }
+  /* 3: they argue */
+  #story[data-scene="3"] .shout { opacity: 1; }
+  #story[data-scene="3"] .first .act { animation: argue 0.5s ease-in-out infinite; }
+  #story[data-scene="3"] .second .act { animation: argue 0.5s ease-in-out -0.25s infinite reverse; }
+  #story[data-scene="3"] .notes { opacity: 1; }
+  #story[data-scene="3"] .notes text { animation: fly 1.3s ease-out infinite; }
+  #story .notes text:nth-child(2) { animation-delay: -0.3s !important; } #story .notes text:nth-child(3) { animation-delay: -0.6s !important; }
+  #story .notes text:nth-child(4) { animation-delay: -0.8s !important; } #story .notes text:nth-child(5) { animation-delay: -1.1s !important; }
+  /* 4: the researcher asks */
+  #story[data-scene="4"] .oh { opacity: 1; }
+  #story[data-scene="4"] .first { transform: translate(120px, 160px); } #story[data-scene="4"] .second { transform: translate(520px, 160px); }
+  #story[data-scene="4"] .first .eyes { transform: translateX(8px); } #story[data-scene="4"] .second .eyes { transform: translateX(-8px); }
+  #story[data-scene="4"] .pencil { transform: translate(320px, 225px); }
+  #story[data-scene="4"] .pencil .act { animation: wobble 0.9s ease-in-out infinite; }
+  /* 5: Second Opinion finds the reason */
+  #story[data-scene="5"] .label { opacity: 1; }
+  #story[data-scene="5"] .glass { animation: look 5s ease-in-out forwards; }
+  /* 6: they agree, and turn into the logo */
+  #story[data-scene="6"] .first { transform: translate(271.7px, 163px); transition-delay: 1.6s; }
+  #story[data-scene="6"] .second { transform: translate(368.3px, 163px); transition-delay: 1.6s; }
+  #story[data-scene="6"] .before { opacity: 0; } #story[data-scene="6"] .after { opacity: 1; }
+  #story[data-scene="6"] .face { opacity: 0; transition-delay: 2.1s; }
+  #story[data-scene="6"] .lens { opacity: 1; transition-delay: 2.6s; }
+  #story[data-scene="6"] .hexagon { opacity: 1; transform: none; transition-delay: 2.9s; }
+  /* 7: R packs heavy */
+  #story[data-scene="7"] .suitcase { opacity: 1; transform: none; }
+  #story[data-scene="7"] .first { transform: translate(320px, 135px) scale(0.85); } #story[data-scene="7"] .second { transform: translate(545px, 235px) scale(0.85); }
+  #story[data-scene="7"] .first .shout, #story[data-scene="7"] .second .oh { opacity: 1; }
+  #story[data-scene="7"] .first .act { animation: stomp 0.8s ease-in infinite; }
+  #story[data-scene="7"] .suitcase rect { animation: squash 0.8s ease-in infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+
+  #story.paused * { animation-play-state: paused !important; }
+  @keyframes hop { 50% { transform: translateY(-16px) rotate(3deg); } }
+  @keyframes argue { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg) scale(1.05); } }
+  @keyframes fly { from { transform: scale(0.2); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-34px) scale(1.1); opacity: 0; } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes look { 0% { transform: translate(720px, 60px); } 25%, 45% { transform: translate(450px, 170px); } 65%, 85% { transform: translate(190px, 170px); } 100% { transform: translate(-90px, 60px); } }
+  @keyframes stomp { 0%, 100% { transform: none; } 50% { transform: translateY(-34px); } }
+  @keyframes squash { 0%, 100% { transform: scaleY(0.92); } 20%, 80% { transform: scaleY(1.05); } }
+  @media (prefers-reduced-motion: reduce) {
+    #story *, #story svg > * { animation: none !important; transition: none !important; }
+    #story[data-scene="3"] .notes text { opacity: 1; }
+    #story[data-scene="5"] .glass { transform: translate(320px, 80px); }
+  }
+</style>
+<script>
+  (function () {
+    var captions = [
+      "Once upon a time, an R package computed a reliability. It was very proud.",
+      "Then a second package walked in with a different number. It was also very proud.",
+      "They discussed it calmly, like statisticians.",
+      "The researcher had one small question: “So which one do I report?”",
+      "Second Opinion took a closer look. They had been answering different questions!",
+      "Asked the same question, they were only .01 apart. In statistics, that counts as a hug.",
+      "Still here? R is packing. It brings everything, just in case."
+    ];
+    var story = document.getElementById("story"), button = story.querySelector("button"), scene = 0, timer;
+    function next() {
+      scene = scene % captions.length + 1;
+      story.dataset.scene = scene;
+      story.querySelector(".caption").textContent = captions[scene - 1];
+    }
+    function play() { timer = setInterval(next, 5500); }
+    button.onclick = function () {
+      var paused = story.classList.toggle("paused");
+      button.textContent = paused ? "Play the story" : "Pause the story";
+      if (paused) clearInterval(timer); else { next(); play(); }
+    };
+    next();
+    play();
+
+    // Downloads the statistics packages once the app is up, so that they are at
+    // hand when the visitor compares. If this fails, the app gets them itself.
+    async function download() {
+      try {
+        var files = await (await fetch("packages/list.json")).json();
+        async function one() {
+          while (files.length) await (await fetch(files.shift(), { priority: "low" })).arrayBuffer();
+        }
+        for (var i = 0; i < 4; i++) one().catch(function () {});
+      } catch (e) {}
+    }
+    // Removes the story once the app inside the page can be used.
+    function ready(w) {
+      try {
+        if (w.document.querySelector("#example.shiny-bound-input")) return true;
+      } catch (e) { return false; }
+      for (var i = 0; i < w.frames.length; i++) if (ready(w.frames[i])) return true;
+      return false;
+    }
+    (function check() {
+      if (!ready(window)) return setTimeout(check, 250);
+      clearInterval(timer);
+      document.getElementById("loading").remove();
+      download();
+    })();
+  })();
+</script>

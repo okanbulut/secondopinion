@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  mirai:
+  code:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -13,10 +13,17 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+      - run: Rscript -e 'install.packages(c("mirt","TAM","ltm","eRm","psych","GPArotation","lavaan","testthat"))' 2>&1 | tail -1
+      - run: R CMD INSTALL --no-docs . | tail -1
+      - run: Rscript probe.R
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
       - run: |
-          Rscript -e 'options(repos="https://cran.r-project.org"); a <- available.packages(contriburl="https://repo.r-wasm.org/bin/emscripten/contrib/4.6", filters=list()); print(c("mirai","nanonext","mirt") %in% a[,"Package"]); print(a[a[,"Package"]=="mirt",c("Version","Depends","Imports","LinkingTo")]); d <- unique(unlist(tools::package_dependencies("mirt", a, recursive=TRUE))); print(d); for (p in d) if (!p %in% a[,1]) cat("absent", p, "\n")'
-          curl -sL https://cran.r-project.org/src/contrib/Archive/mirt/mirt_1.46.1.tar.gz -o m.tgz || true
-          tar xzf m.tgz && (grep -rn "mirai" mirt/DESCRIPTION mirt/NAMESPACE mirt/R | head -40; grep -A25 "^Imports\|^Suggests" mirt/DESCRIPTION)
-      - run: |
-          Rscript -e 'install.packages(c("mirt","ltm","psych"))' 2>&1 | tail -1
-          Rscript -e 'library(ltm); S<-mirt::Science; g<-grm(S,Hessian=TRUE); print(g$coefficients); print(coef(g)); print(summary(g)$coefficients); p<-gpcm(S); print(p$coefficients); print(coef(p)); print(summary(p)$coefficients); print(g$convergence); f<-rasch(psych::lsat6); print(vcov(f)); print(names(g)); print(attributes(logLik(g))); S$Work<-pmin(S$Work,3); print(coef(grm(S))); print(coef(gpcm(S))); print(head(factor.scores(gpcm(S),resp.patterns=S)$score.dat,3))'
+          Rscript -e 'for (u in c("https://cran.r-universe.dev","https://philchalmers.r-universe.dev","https://repo.r-wasm.org")) { a <- try(available.packages(contriburl=paste0(u,"/bin/emscripten/contrib/4.6"), filters=list())); if (!inherits(a,"try-error")) { cat(u, nrow(a), "\n"); print(a[a[,1] %in% c("qs2","mirt","SimDesign","mirai","nanonext"),c("Package","Version","Imports","LinkingTo"),drop=FALSE]) } }'
+          Rscript -e 'install.packages("mirt")' 2>&1 | tail -1
+          Rscript -e 'print(names(getNamespaceImports("mirt"))); n <- asNamespace("mirt"); for (f in ls(n, all.names=TRUE)) { b <- try(deparse(get(f, n)), silent=TRUE); h <- grep("SimDesign", b, value=TRUE); if (length(h)) cat(f, ":", h, "\n") }; i <- getNamespaceImports("mirt"); print(i[names(i)=="SimDesign"])'

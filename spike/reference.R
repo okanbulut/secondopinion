@@ -1,6 +1,0 @@
-setwd("app")
-source("calls.R")
-out <- run_calls(read.csv("d.csv"))
-write.table(out, "../results/reference.tsv", sep = "\t", row.names = FALSE, quote = FALSE)
-writeLines(R.version.string, "../results/reference-r-version.txt")
-print(out)
