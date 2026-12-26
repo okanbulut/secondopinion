@@ -169,7 +169,7 @@ Ordinal alpha gets a standing note whenever it appears. It describes hypothetica
 
 The five-option cutoff follows [common guidance](https://www.psicothema.com/pdf/4785.pdf), but experts disagree. Some accept ordinary alpha for items with few options, so the results page shows it as also accepted.
 
-The skewness limit of 2 and the 10% limit for dropped rows are starting values, not taken from these papers.
+The skewness limit of 2 and the 10% limit for dropped rows are rules of thumb. The [design review](design-review.md#where-the-two-limits-come-from) lists the evidence for and against them.
 
 ### Rule: one factor
 

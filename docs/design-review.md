@@ -109,6 +109,22 @@ semTools, MBESS and coefficientalpha all rely on lavaan, and MBESS also uses sem
 | Download size | MBESS brings in OpenMx, a large package. It may be slow to load, so the test will measure it |
 | CRAN name | **Looks free.** No package called secondopinion is in the [CRAN list](https://cran.r-project.org/web/packages/available_packages_by_name.html). I could not check names of removed packages, so check once more before submitting |
 
+## Where the two limits come from
+
+Added Dec 26, 2026, after a quick literature scan.
+
+**Skewness beyond 2.** West, Finch and Curran (1995) recommend concern when skewness is above 2 and kurtosis is above 7, as [reported by Newsom](https://web.pdx.edu/~newsomj/ho_estimate2.pdf). That advice is about fitting models, not about reliability. The evidence on reliability is mixed:
+
+- [Yang and Green (2015)](https://consensus.app/papers/details/w:d00e51a2-4a67-4b9d-82f5-ba605a5ae1be/) found that a categorical-type omega did as well as or better than the ordinary kind in most conditions. It was badly off when items were extremely skewed and the skewness differed a lot between items.
+- [Xiao and Hau (2022)](https://consensus.app/papers/details/w:a6b54e7f-d6fe-40f5-aa46-39a657fb3c64/) found most coefficients acceptable for non-normal rating items with at least four options.
+- [Cho and others (2025)](https://consensus.app/papers/details/w:928cec51-7bc7-4f64-ab99-4e5b9f26ec97/) found coefficients for ordered items slightly less accurate on average, by less than .01.
+
+So the limit has a source, but the papers do not show that categorical omega is the better choice beyond it. Showing both omegas, as the rule does, fits the evidence.
+
+**More than 10% of rows dropped.** Bennett (2001) says results are likely to be biased when more than 10% of data are missing, and Schafer (1999) calls 5% or less inconsequential. Both are quoted in [Dong and Peng (2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3701793). They seem to mean missing data in general, not rows dropped. [Madley-Dowd and others (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6547017) argue that the amount missing should not decide the method, because the reason answers are missing matters more. Our limit only decides when to show an extra result, so it is safe either way.
+
+This scan used abstracts and web pages. The books and papers by West, Bennett and Schafer were read only as quoted by others.
+
 ## How far the reading went
 
 I used an automated reader on the full-text pages of Doval, Flora, Rhemtulla, Chalmers, Zumbo and Kroc, and the coefficientalpha paper. For four of these it stopped before the last few pages. For the papers on fit measures and parallel analysis I read only the abstracts. Package behaviour comes from their documentation and has not been run. You know this literature better than I do, so the table of suggestion rules is the part most worth your own read.
