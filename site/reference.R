@@ -45,6 +45,13 @@ table_cells <- function(page) {
 }
 writeLines(sprintf('{"cells": %s}', table_cells(page)), file.path(out, "expected-cfa.json"))
 
+# Ordered categories need OpenMx, which only a server has.
+if (requireNamespace("OpenMx", quietly = TRUE)) {
+  x <- second_opinion_cfa(d, list(`Factor 1` = 1:3, `Factor 2` = 4:6), c("lavaan", "OpenMx"), "ordered", reverse = 2)
+  page <- paste(asNamespace("secondopinion")$html_results(x), collapse = "")
+  writeLines(sprintf('{"cells": %s}', table_cells(page)), file.path(out, "expected-ordered.json"))
+}
+
 so <- asNamespace("secondopinion")
 runs <- lapply(list(c("psych", "factanal", "lavaan"), c("psych", "lavaan", "EFAtools")), function(p) {
   p <- Filter(so$efa_installed, p)

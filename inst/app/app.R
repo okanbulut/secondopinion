@@ -20,6 +20,19 @@ kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
            "Omega hierarchical (needs subscales)" = "omega_hierarchical")
 
+# The hosted version (hosted/app.R) sets this option to "server".
+on_server <- identical(getOption("secondopinion.where"), "server")
+where_files_go <- if (on_server) {
+  tagList(
+    tags$p(class = "private", "Your file is sent to a server to be analyzed. This app doesn't keep it."),
+    tags$p("Want to keep your data private, or not allowed to upload it? Use the ",
+           tags$a(href = "https://www.okanbulut.com/secondopinion/", "private version", .noWS = "after"),
+           ", which runs on your own device. It can take 30 to 40 seconds to load at first, depending on your internet speed.")
+  )
+} else {
+  tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
+}
+
 step <- function(number, title, ...) {
   tags$section(class = "step", tags$h2(tags$span(class = "number", number), title), ...)
 }
@@ -95,7 +108,7 @@ ui <- tags$html(
     tags$img(src = "logo.svg", alt = "", class = "logo"),
     tags$h1("Second Opinion"),
     tags$p("Run one reliability analysis, factor analysis or item response model through several R packages. See whether they agree, and why when they don't."),
-    tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
+    where_files_go
   ),
   tags$main(
     step(1, "Choose your data",
@@ -174,7 +187,7 @@ ui <- tags$html(
                        c(".01" = "0.01", ".005" = "0.005", ".001" = "0.001", ".0001" = "0.0001"),
                        selectize = FALSE)),
       tags$div(class = "go", actionButton("compare", "Compare"),
-               tags$span(class = "working", role = "status", "Working. This can take a minute in a browser."))
+               tags$span(class = "working", role = "status", if (on_server) "Working. Large files can take a minute." else "Working. This can take a minute in a browser."))
     ),
     uiOutput("problem"),
     conditionalPanel(

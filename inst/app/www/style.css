@@ -27,6 +27,7 @@ h3 { font-size: 1.0625rem; margin: 1.5rem 0 0.5rem; }
 p { margin: 0 0 0.75rem; max-width: 38rem; overflow-wrap: anywhere; }
 .logo { float: right; width: 6.5rem; margin-left: 1.25rem; }
 .private { font-weight: 700; }
+a { color: var(--ink); }
 small { font-size: 0.875rem; margin-left: 0.4rem; }
 
 .step { padding: 2rem 0; border-top: 2px solid var(--rule); }
@@ -88,6 +89,7 @@ select, .pair .form-control { display: block; width: 9rem; margin-top: 0.4rem; }
 .shiny-busy .working { visibility: visible; transition: visibility 0s 0.4s; }
 
 summary { cursor: pointer; color: var(--ink); font-weight: 700; padding: 0.4rem 0; }
+#ended { position: fixed; top: 1rem; left: 1rem; right: 1rem; z-index: 100000; margin: 0 auto; background: var(--paper); }
 .problem { border: 2px solid var(--differ); color: var(--differ); padding: 0.75rem 1rem; border-radius: 0.25rem; }
 .comparison { margin-bottom: 2.5rem; }
 .line { list-style: none; margin: 0; padding: 0; }

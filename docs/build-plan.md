@@ -324,7 +324,11 @@ Okan approved [the design](design-irt.md) on Dec 26, 2026.
 - [x] Standard errors, scores and item curves.
 - [x] Suggestions, the report and the website.
 
-The hosted Shiny app comes last.
+## Stage I: the hosted Shiny app
+
+- [x] The same app on a server, with every analysis and OpenMx.
+- [x] A link to the private version, with a note about its loading time.
+- [ ] Publish it from Okan's Posit Connect Cloud account.
 
 ## Most likely to trip up a real user
 

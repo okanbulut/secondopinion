@@ -8,4 +8,14 @@ document.addEventListener("DOMContentLoaded", function () {
       results.closest(".step").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
     }, 300);
   });
+  // A server ends the connection of a page that is left open for a long time.
+  $(document).on("shiny:disconnected", function () {
+    if (document.getElementById("ended")) return;
+    var note = document.createElement("p");
+    note.id = "ended";
+    note.className = "problem";
+    note.setAttribute("role", "alert");
+    note.textContent = "The connection to the app has ended. Reload the page to start again.";
+    document.body.prepend(note);
+  });
 });

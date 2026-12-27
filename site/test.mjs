@@ -189,6 +189,21 @@ try {
   check(narrow <= 375, `the factor analysis fits a phone (${narrow})`);
   await page.screenshot({ path: shots + "cfa-phone.png", fullPage: true });
   await page.setViewportSize({ width: 1000, height: 900 });
+  // Ordered categories, where OpenMx is available.
+  if (await app.locator("#packages input[value=OpenMx]").isEnabled()) {
+    const ordered = JSON.parse(fs.readFileSync(files + "expected-ordered.json"));
+    await app.check("#items_as input[value=ordered]");
+    await settle(app);
+    for (const c of await app.locator("#packages input:enabled").all()) await c.setChecked(["lavaan", "OpenMx"].includes(await c.getAttribute("value")));
+    await settle(app);
+    const start = Date.now();
+    await app.click("#compare");
+    await app.waitForFunction(() => document.querySelector("#problem .problem") || (document.querySelector(".cfa") && !document.querySelector("#stale")?.innerText), null, { timeout: 300e3 });
+    await settle(app);
+    const cells = await app.locator(".cfa tbody td").allTextContents();
+    check(JSON.stringify(cells) === JSON.stringify(ordered.cells), `lavaan,OpenMx with ordered categories: ${cells.length} numbers, ${((Date.now() - start) / 1000).toFixed(1)} seconds ${await app.locator("#problem").innerText()}`);
+    await page.screenshot({ path: shots + "cfa-ordered.png", fullPage: true });
+  } else if (process.argv[2]?.includes("127.0.0.1")) check(false, "OpenMx is available on the server");
   // Exploratory, with the suggested number of factors first.
   const efa = JSON.parse(fs.readFileSync(files + "expected-efa.json"));
   await app.check("#analysis input[value=efa]");
