@@ -44,10 +44,15 @@ merge_cutoffs <- function(cutoffs) {
   all
 }
 
-# Runs code with a fixed seed, then puts the user's random state back.
+# Runs code with a fixed seed, then puts the user's random state back. psych
+# starts extra copies of R when it can, and the seed does not reach those.
 with_fixed_seed <- function(seed, code) {
   restore <- keep_random_state()
-  on.exit(restore())
+  before <- options(mc.cores = 1)
+  on.exit({
+    restore()
+    options(before)
+  })
   set.seed(seed)
   force(code)
 }

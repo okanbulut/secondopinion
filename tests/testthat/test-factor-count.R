@@ -34,3 +34,14 @@ test_that("different suggestions are worded as a choice", {
   expect_match(d$title, "1 or 3 factors")
   expect_match(paste(d$lines, collapse = " "), "Try each number")
 })
+
+test_that("the same data always give the same suggestion, also with extra copies of R", {
+  skip_if_not_installed("psych")
+  before <- options(mc.cores = 2)
+  on.exit(options(before))
+  draw <- function() with_fixed_seed(1, unlist(parallel::mclapply(1:4, function(i) stats::runif(1))))
+  expect_identical(draw(), draw())
+  expect_identical(getOption("mc.cores"), 2)
+  values <- function() with_fixed_seed(1, psych::fa.parallel(example_items(), plot = FALSE, n.iter = 5)$fa.sim)
+  utils::capture.output(expect_identical(values(), values()))
+})
