@@ -26,18 +26,25 @@ jobs:
           node-version: 22
       - name: Install R packages
         run: |
-          Rscript -e 'install.packages(c("shiny", "rsconnect", "remotes", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm"))' 2>&1 | tail -20
+          Rscript -e 'install.packages(c("shiny", "rsconnect", "remotes", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm", "callr"))' 2>&1 | tail -20
           Rscript -e 'remotes::install_github("okanbulut/secondopinion@${{ github.sha }}", upgrade = "never")'
       - name: Test it in Chrome
         run: |
           Rscript site/reference.R
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          Rscript -e 'shiny::runApp("hosted", port = 7788, launch.browser = FALSE)' > hosted.log 2>&1 &
+          # With 1 GB, the least that Posit Connect Cloud gives an app.
+          sudo systemd-run --unit=hosted --uid=$(id -u) --working-directory=$PWD -p MemoryAccounting=yes -p MemoryMax=1G -p MemorySwapMax=0 \
+            -p StandardOutput=file:$PWD/hosted.log -p StandardError=file:$PWD/hosted.log \
+            --setenv=PATH="$PATH" --setenv=HOME="$HOME" --setenv=R_LIBS_USER="$R_LIBS_USER" \
+            "$(which Rscript)" -e 'shiny::runApp("hosted", port = 7788, launch.browser = FALSE)'
           for i in $(seq 30); do curl -sf http://127.0.0.1:7788/ > page.html && break; sleep 1; done
           grep -q "sent to a server" page.html
           node site/test.mjs http://127.0.0.1:7788/ || { cat hosted.log; exit 1; }
-          echo "Most memory used by R:"; grep VmHWM /proc/$(pgrep -f 'runApp' | head -1)/status
+          g=/sys/fs/cgroup$(systemctl show -p ControlGroup --value hosted)
+          echo "Most memory used:" $(( $(cat $g/memory.peak) / 1048576 )) MB
+          cat $g/memory.events; grep VmHWM /proc/$(systemctl show -p MainPID --value hosted)/status
+          grep -q "^oom_kill 0" $g/memory.events
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,7 +53,7 @@ jobs:
       - name: List the packages
         run: |
           Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/latest")); rsconnect::writeManifest("hosted", appFiles = "app.R", appPrimaryDoc = "app.R")'
-          Rscript -e 'm <- jsonlite::read_json("hosted/manifest.json"); cat(m$platform, m$metadata$appmode, length(m$packages), "packages\n"); str(m$packages$secondopinion$description[c("Version", "RemoteType", "GithubRepo", "GithubUsername", "GithubSHA1")]); need <- c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm", "shiny", "secondopinion"); stopifnot(need %in% names(m$packages)); print(table(vapply(m$packages, function(p) paste(p$Source, p$Repository), "")))'
+          Rscript -e 'm <- jsonlite::read_json("hosted/manifest.json"); cat(m$platform, m$metadata$appmode, length(m$packages), "packages\n"); str(m$packages$secondopinion$description[c("Version", "RemoteType", "GithubRepo", "GithubUsername", "GithubSHA1")]); need <- c("psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm", "callr", "shiny", "secondopinion"); stopifnot(need %in% names(m$packages)); print(table(vapply(m$packages, function(p) paste(p$Source, p$Repository), "")))'
       - name: Update the branch "hosted"
         if: github.ref == 'refs/heads/main'
         run: |

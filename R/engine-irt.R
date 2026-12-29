@@ -16,7 +16,7 @@ irt_engines <- function() {
 }
 
 irt_can <- function(engine, model) model %in% irt_engines()[[engine]]$models
-irt_installed <- function(engine) requireNamespace(engine, quietly = TRUE)
+irt_installed <- function(engine) on_computer(engine)[[1]]
 
 irt_settings_table <- function() {
   utils::read.csv(system.file("settings", "irt_settings.csv", package = "secondopinion"), colClasses = "character")

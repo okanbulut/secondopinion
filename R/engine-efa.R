@@ -99,7 +99,7 @@ efa_allowed <- function(engine, setting, items_as = "numbers", rotation = NULL) 
 }
 
 efa_can <- function(engine, items_as) nrow(efa_rows(engine, items_as)) > 0
-efa_installed <- function(engine) all(vapply(efa_engines()[[engine]]$needs, requireNamespace, NA, quietly = TRUE))
+efa_installed <- function(engine) all(on_computer(efa_engines()[[engine]]$needs))
 
 # factanal is part of R, so its version is the version of R.
 efa_version <- function(engine) if (engine == "factanal") as.character(getRversion()) else engine_version(engine)

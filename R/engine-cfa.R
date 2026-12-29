@@ -125,7 +125,7 @@ cfa_allowed <- function(engine, setting) {
   split_list(s$allowed[s$engine == engine & s$setting == setting])
 }
 
-cfa_installed <- function(engine) all(vapply(cfa_engines()[[engine]]$needs, requireNamespace, NA, quietly = TRUE))
+cfa_installed <- function(engine) all(on_computer(cfa_engines()[[engine]]$needs))
 
 run_cfa <- function(engine, data, groups, settings = list()) {
   s <- cfa_settings_table()

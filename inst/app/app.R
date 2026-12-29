@@ -2,7 +2,9 @@ library(shiny)
 library(secondopinion)
 
 so <- asNamespace("secondopinion")
-options(shiny.maxRequestSize = 50 * 1024^2)
+options(shiny.maxRequestSize = getOption("secondopinion.largest_file", 50) * 1024^2)
+# hosted/app.R sets this to run each analysis in an R process of its own.
+run <- getOption("secondopinion.run", function(name, ...) get(name, so)(...))
 
 # On the website, packages are loaded after the page opens. site/app.R sets this.
 load_packages <- getOption("secondopinion.load")
@@ -370,28 +372,28 @@ server <- function(input, output, session) {
             stop("Put every item in a factor, or clear it in step 2. Still without a factor: ", so$list_names(left), ".")
           }
           load_packages(as.character(input$packages), session)
-          second_opinion_cfa(
+          run("second_opinion_cfa",
             data(), factors, as.character(input$packages), items_as(), reverse = input$reverse,
             range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
           )
         } else if (input$analysis == "efa") {
           packages <- as.character(input$packages)
           load_packages(unique(unlist(lapply(so$efa_engines()[packages], `[[`, "needs"))), session)
-          second_opinion_efa(
+          run("second_opinion_efa",
             data(), input$items, as.integer(input$n_factors), packages,
             rotation = if (input$rotation != "own") input$rotation, items_as = input$efa_items_as,
             reverse = input$reverse, range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
           )
         } else if (input$analysis == "irt") {
           load_packages(as.character(input$packages), session)
-          second_opinion_irt(
+          run("second_opinion_irt",
             data(), input$items, input$model, as.character(input$packages), key = answer_key(),
             reverse = input$reverse, range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance)
           )
         } else {
           # The advice may use any of the packages, not only the chosen ones.
           load_packages(unique(unlist(lapply(so$engine_names(), so$engine_packages))), session)
-          second_opinion(
+          run("second_opinion",
             data(), input$items, input$coefficient, as.character(input$packages), reverse = input$reverse,
             range = if (!anyNA(range)) range, tolerance = as.numeric(input$tolerance),
             subscales = subscales(), intervals = input$intervals
@@ -422,7 +424,7 @@ server <- function(input, output, session) {
     count(tryCatch({
       if (length(input$items) < 4) stop("Choose at least 4 items to get a suggestion.")
       load_packages(c("psych", "GPArotation", "EFAtools"), session)
-      suppressWarnings(suggest_factors(data(), input$items, input$reverse))
+      suppressWarnings(run("suggest_factors", data(), input$items, input$reverse))
     }, error = function(e) {
       problem(conditionMessage(e))
       NULL
@@ -433,7 +435,7 @@ server <- function(input, output, session) {
   observeEvent(list(data(), input$items, input$reverse), count(NULL), ignoreNULL = FALSE)
   output$count <- renderUI(html(so$html_count(req(count()))))
 
-  observeEvent(input$show_items, item_table(item_statistics(req(result()))))
+  observeEvent(input$show_items, item_table(run("item_statistics", req(result()))))
 
   answered <- reactive({
     req(result())
@@ -441,7 +443,9 @@ server <- function(input, output, session) {
     prefix <- c(reliability = "", cfa = "cfa_", efa = "efa_", irt = "irt_")[[kind(result())]]
     answers <- lapply(stats::setNames(ids, ids), function(id) input[[paste0(prefix, id)]])
     answers <- Filter(function(v) length(v) == 1 && nzchar(v), answers)
-    so$update_advice(result(), answers)
+    if (!length(answers)) return(result())
+    # Only the reliability advice runs packages again.
+    if (kind(result()) == "reliability") run("update_advice", result(), answers) else so$update_advice(result(), answers)
   })
 
   html <- function(lines) HTML(paste(lines, collapse = "\n"))

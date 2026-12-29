@@ -19,8 +19,12 @@ engine_names <- function() names(engines())
 engine_packages <- function(engine) engines()[[engine]]$needs
 
 engine_installed <- function(engine) {
-  all(vapply(engine_packages(engine), requireNamespace, NA, quietly = TRUE))
+  all(on_computer(engine_packages(engine)))
 }
+
+# Looks for packages without loading them, because loading all of them takes a
+# lot of memory.
+on_computer <- function(packages) vapply(packages, function(p) nzchar(system.file(package = p)), NA)
 
 engine_version <- function(engine) {
   if (!nzchar(system.file(package = engine))) return(NA_character_)
