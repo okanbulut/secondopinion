@@ -8,7 +8,7 @@
 # Usage: Rscript hosted/bundle.R <folder to publish> <folder for shiny, to test with>
 to <- commandArgs(TRUE)
 analysis <- c("secondopinion", "psych", "GPArotation", "ltm", "lavaan", "semTools", "MBESS", "rsem",
-              "coefficientalpha", "haven", "readr", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm", "callr")
+              "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm", "callr")
 have <- installed.packages()
 base <- rownames(have)[have[, "Priority"] %in% "base"]
 with_needs <- function(packages) {
@@ -17,7 +17,8 @@ with_needs <- function(packages) {
 }
 from_posit <- with_needs("shiny")
 ready_made <- setdiff(with_needs(analysis), from_posit)
-stopifnot(all(c(from_posit, ready_made) %in% rownames(have)))
+missing <- setdiff(c(from_posit, ready_made), rownames(have))
+if (length(missing)) stop("Install these first: ", toString(missing))
 
 copy <- function(packages, folder) {
   dir.create(folder, recursive = TRUE)
