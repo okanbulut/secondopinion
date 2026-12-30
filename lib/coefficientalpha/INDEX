@@ -1,0 +1,10 @@
+alpha                   Robust Cronbach's alpha and McDonald's omega
+bootstrap               Bootstrap se and CI for alpha and omega
+coefficientalpha-package
+                        Robust Coefficient Alpha and Omega with Missing
+                        and Non-Normal Data
+example                 An example data set
+plot.alpha              Alpha/Omega related plot
+summary.alpha           Print alpha/omega and its confidence interval.
+tau.test                Test the tau-equivalence and the homogeneity of
+                        items

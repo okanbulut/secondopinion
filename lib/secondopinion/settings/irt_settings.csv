@@ -1,0 +1,12 @@
+engine,setting,default,allowed,tested_version,source
+mirt,stop,own,own|strict,1.46.1|1.49,mirt::mirt help (TOL)
+mirt,points,own,own|many,1.46.1|1.49,mirt::mirt help (quadpts)
+mirt,scoring,EAP,EAP|MAP|WLE,1.46.1|1.49,mirt::fscores help
+TAM,stop,own,own|strict,4.3.25,TAM::tam.mml help (control)
+TAM,points,own,own|many,4.3.25,TAM::tam.mml help (control)
+TAM,scoring,EAP,EAP|WLE,4.3.25,TAM::tam.mml and TAM::tam.wle help
+ltm,stop,own,own,1.2.0,ltm::ltm help (control)
+ltm,points,own,own|many,1.2.0,ltm::ltm help (control)
+ltm,scoring,MAP,MAP|EAP,1.2.0,ltm::factor.scores help
+eRm,stop,own,own,1.0.10,eRm::RM help
+eRm,points,own,own,1.0.10,eRm::RM help

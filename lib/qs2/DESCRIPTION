@@ -1,0 +1,48 @@
+Package: qs2
+Type: Package
+Title: Efficient Serialization of R Objects
+Version: 0.5.0
+Date: 2026-11-27
+Authors@R: c(
+    person("Travers", "Ching", email = "traversc@gmail.com", role = c("aut", "cre", "cph")),
+    person("Yann", "Collet", role = c("ctb", "cph"), comment = "Yann Collet is the author of the bundled zstd"),
+    person("Meta Platforms, Inc. and affiliates", role = "cph", comment = "Copyright holder of the bundled zstd code"),
+    person("Reichardt", "Tino", role = c("ctb", "cph"), comment = "Contributor/copyright holder of zstd bundled code"),
+    person("Skibinski", "Przemyslaw", role = c("ctb", "cph"), comment = "Contributor/copyright holder of zstd bundled code"),
+    person("Mori", "Yuta", role = c("ctb", "cph"), comment = "Contributor/copyright holder of zstd bundled code"),
+    person("Francesc", "Alted", role = "ctb", comment = "Byte shuffle layout from the Blosc library"),
+    person("Benjamin L.", "Hlina", role = "ctb", comment = "Vignette on converting qs files with rig"))
+Maintainer: Travers Ching <traversc@gmail.com>
+Description: Streamlines and accelerates the process of saving and loading R objects, improving speed and compression compared to other methods. The package provides two compression formats: the 'qs2' format, which uses R serialization via the C API while optimizing compression and disk I/O, and the 'qdata' format, featuring custom serialization for slightly faster performance and better compression. Additionally, the 'qs2' format can be directly converted to the standard 'RDS' format, ensuring long-term compatibility with future versions of R.
+License: GPL-3
+LazyData: true
+Biarch: true
+Depends: R (>= 3.6.0)
+Imports: Rcpp, RcppParallel (>= 6.1.1), charport (>= 0.3.0)
+LinkingTo: Rcpp, RcppParallel (>= 6.1.1), charport (>= 0.3.0)
+Suggests: knitr, rmarkdown, dplyr, data.table, stringi
+SystemRequirements: GNU make, C++17
+Encoding: UTF-8
+VignetteBuilder: knitr
+Copyright: This package includes code from the 'zstd' library by Yann
+        Collet, copyright Meta Platforms, Inc. and affiliates.
+URL: https://github.com/qsbase/qs2
+BugReports: https://github.com/qsbase/qs2/issues
+Config/roxygen2/version: 8.1.0
+NeedsCompilation: yes
+Packaged: 2026-11-28 07:11:48 UTC; 
+Author: Travers Ching [aut, cre, cph],
+  Yann Collet [ctb, cph] (Yann Collet is the author of the bundled zstd),
+  Meta Platforms, Inc. and affiliates [cph] (Copyright holder of the
+    bundled zstd code),
+  Reichardt Tino [ctb, cph] (Contributor/copyright holder of zstd bundled
+    code),
+  Skibinski Przemyslaw [ctb, cph] (Contributor/copyright holder of zstd
+    bundled code),
+  Mori Yuta [ctb, cph] (Contributor/copyright holder of zstd bundled
+    code),
+  Francesc Alted [ctb] (Byte shuffle layout from the Blosc library),
+  Benjamin L. Hlina [ctb] (Vignette on converting qs files with rig)
+Repository: RSPM
+Date/Publication: 2026-11-28 09:30:02 UTC
+Built: R 4.6.0; x86_64-pc-linux-gnu; 2026-12-16 03:42:11 UTC; unix

@@ -1,0 +1,30 @@
+GO-class                Function to Recall Last Source File
+balance                 Functions to compute the balance statistics
+bayesglm                Bayesian Generalized Linear Models
+bayespolr               Bayesian Ordered Logistic or Probit Regression
+binnedplot              Binned Residual Plot
+coefplot                Generic Function for Making Coefficient Plot
+contr.bayes.ordered     Contrast Matrices
+corrplot                Correlation Plot
+discrete.histogram      Histogram for Discrete Distributions
+display                 Functions for Processing lm, glm, mer, polr and
+                        svyglm Output
+extractDIC              Extract AIC and DIC from a 'mer' model
+fround                  Formatting the Rounding of Numbers
+invlogit                Logit and Inverse-Logit Functions
+lalonde                 Lalonde Dataset
+matching                Single Nearest Neighbor Matching
+mcsamp                  Generic Function to Run 'mcmcsamp()' in lme4
+model.matrixBayes       Construct Design Matrices
+multicomp.plot          Multiple Comparison Plot
+read.columns            Function to read data by columns
+rescale                 Function for Standardizing by Centering and
+                        Dividing by 2 sd's
+residual.plot           Residual Plot for the Observed Values
+se.coef                 Extract Standard Errors of Model Coefficients
+sigma.hat               Extract Residual Errors
+sim                     Functions to Get Posterior Distributions
+standardize             Function for Standardizing Regression
+                        Predictors by Centering and Dividing by 2 sd's
+traceplot               Trace Plot of a 'bugs' Object
+triangleplot            Triangle Plot

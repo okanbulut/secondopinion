@@ -1,0 +1,38 @@
+Package: secondopinion
+Title: Compare Results Across Psychometrics Packages
+Version: 0.0.0.9000
+Authors@R: person("Okan", "Bulut", role = c("aut", "cre"), email = "5964622+okanbulut@users.noreply.github.com")
+Description: Runs one analysis through several R packages, compares the
+    results and reports whether they agree. This version covers coefficient
+    alpha and omega, using 'psych', 'semTools', 'MBESS', 'ltm' and
+    'coefficientalpha', exploratory factor analysis, using 'psych',
+    'factanal', 'lavaan' and 'EFAtools', confirmatory factor analysis, using
+    'lavaan', 'sem' and 'OpenMx', and item response theory, using 'mirt',
+    'TAM', 'ltm' and 'eRm'.
+License: GPL (>= 3)
+URL: https://github.com/okanbulut/secondopinion
+BugReports: https://github.com/okanbulut/secondopinion/issues
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, tools, utils
+Suggests: coefficientalpha, EFAtools, eRm, GPArotation, haven, lavaan,
+        ltm, mirt, MBESS, OpenMx, psych, psychTools, rsem, sem,
+        semTools, shiny, TAM, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+RemoteType: github
+RemoteHost: api.github.com
+RemoteRepo: secondopinion
+RemoteUsername: okanbulut
+RemoteRef: d8ffe8f685d30105883e9efabbbdf70bdbc279b2
+RemoteSha: d8ffe8f685d30105883e9efabbbdf70bdbc279b2
+GithubRepo: secondopinion
+GithubUsername: okanbulut
+GithubRef: d8ffe8f685d30105883e9efabbbdf70bdbc279b2
+GithubSHA1: d8ffe8f685d30105883e9efabbbdf70bdbc279b2
+NeedsCompilation: no
+Packaged: 2026-12-30 04:16:23 UTC; runner
+Author: Okan Bulut [aut, cre]
+Maintainer: Okan Bulut <5964622+okanbulut@users.noreply.github.com>
+Built: R 4.6.0; ; 2026-12-30 04:16:24 UTC; unix

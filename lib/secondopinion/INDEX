@@ -1,0 +1,26 @@
+advise                  Suggest a coefficient
+answer_checklist        Answer the checklist
+check_one_factor        Check whether items look like one factor
+check_similar_loadings
+                        Check whether unequal loadings matter
+compare_results         Compare results from several packages
+debated_points          Points that experts debate
+engine_info             List the packages Second Opinion can compare
+explain_differences     Explain why packages differ
+item_statistics         Compare what each item adds
+prepare_data            Prepare items for analysis
+read_data               Read a data file
+report_code             R code that repeats the analysis
+report_html             Save a report
+report_sentence         A sentence for your paper
+run_app                 Open the website on your own computer
+run_engine              Run one package
+second_opinion          Run one reliability analysis through several
+                        packages
+second_opinion_cfa      Run one confirmatory factor analysis through
+                        several packages
+second_opinion_efa      Run one exploratory factor analysis through
+                        several packages
+second_opinion_irt      Run one item response model through several
+                        packages
+suggest_factors         Ask packages how many factors to use
