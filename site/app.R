@@ -9,6 +9,8 @@ utils::untar("secondopinion.tar.gz", exdir = lib, tar = "internal")
 options(secondopinion.cfa = c("lavaan", "sem"),
         secondopinion.efa = c("psych", "factanal", "lavaan", "EFAtools"),
         secondopinion.irt = c("mirt", "TAM", "ltm", "eRm"))
+# Shows a link to the fast version.
+options(secondopinion.where = "browser")
 # psych would start extra copies of R, which a browser can't do.
 options(mc.cores = 1)
 

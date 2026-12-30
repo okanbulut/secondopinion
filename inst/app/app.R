@@ -22,17 +22,25 @@ kinds <- c("Alpha" = "alpha", "Omega" = "omega",
            "Categorical omega" = "categorical_omega", "Ordinal alpha" = "ordinal_alpha",
            "Omega hierarchical (needs subscales)" = "omega_hierarchical")
 
-# The hosted version (hosted/app.R) sets this option to "server".
+# The hosted version (hosted/app.R) sets this option to "server", and the
+# private website (site/app.R) sets it to "browser".
 on_server <- identical(getOption("secondopinion.where"), "server")
 where_files_go <- if (on_server) {
   tagList(
     tags$p(class = "private", "Your file is sent to a server to be analyzed. This app doesn't keep it."),
     tags$p("Want to keep your data private, or not allowed to upload it? Use the ",
-           tags$a(href = "https://www.okanbulut.com/secondopinion/", "private version", .noWS = "after"),
+           tags$a(href = "https://www.okanbulut.com/secondopinion/", "private version", target = "_blank", .noWS = "after"),
            ", which runs on your own device. It can take 30 to 40 seconds to load at first, depending on your internet speed.")
   )
 } else {
-  tags$p(class = "private", "Your file stays on this device. Nothing is uploaded.")
+  tagList(
+    tags$p(class = "private", "Your file stays on this device. Nothing is uploaded."),
+    if (identical(getOption("secondopinion.where"), "browser")) {
+      tags$p("In a hurry, and allowed to upload your data? The ",
+             tags$a(href = "https://okanbulut-secondopinion.share.connect.posit.cloud/", "fast version", target = "_blank"),
+             " sends your file to a server and gives results in a few seconds. It also has OpenMx.")
+    }
+  )
 }
 
 step <- function(number, title, ...) {

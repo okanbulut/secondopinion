@@ -56,8 +56,10 @@ if (!address) {
 // A profile on disk, so that files are cached the way they are for a visitor.
 const context = await chromium.launchPersistentContext(fs.mkdtempSync("/tmp/visitor-"), { viewport: { width: 1000, height: 900 }, acceptDownloads: true });
 const page = await context.newPage();
+// Posit Connect Cloud may add its own scripts to the fast version.
+const posit = (u) => new URL(address).host.endsWith(".posit.cloud") && /\.posit\.(cloud|co)$/.test(u.host);
 const outside = new Set(), log = [];
-context.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host) outside.add(q.method() + " " + q.url()); });
+context.on("request", (q) => { const u = new URL(q.url()); if (/^(http|ws)/.test(u.protocol) && u.origin !== new URL(address).origin && u.host !== new URL(address).host && !posit(u)) outside.add(q.method() + " " + q.url()); });
 // Whether the web server compresses the largest file.
 page.on("response", (r) => { if (r.url().endsWith("R.wasm")) console.log("     R.wasm: encoding", r.headers()["content-encoding"], "size", r.headers()["content-length"]); });
 page.on("console", (m) => log.push(m.text()));
@@ -203,7 +205,7 @@ try {
     const cells = await app.locator(".cfa tbody td").allTextContents();
     check(JSON.stringify(cells) === JSON.stringify(ordered.cells), `lavaan,OpenMx with ordered categories: ${cells.length} numbers, ${((Date.now() - start) / 1000).toFixed(1)} seconds ${await app.locator("#problem").innerText()}`);
     await page.screenshot({ path: shots + "cfa-ordered.png", fullPage: true });
-  } else if (process.argv[2]?.includes("127.0.0.1")) check(false, "OpenMx is available on the server");
+  } else if (/127\.0\.0\.1|posit\.cloud/.test(process.argv[2])) check(false, "OpenMx is available on the server");
   // Exploratory, with the suggested number of factors first.
   const efa = JSON.parse(fs.readFileSync(files + "expected-efa.json"));
   await app.check("#analysis input[value=efa]");

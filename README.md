@@ -1,10 +1,14 @@
 # Second Opinion <img src="man/figures/logo.png" align="right" height="139" alt="Second Opinion logo">
 
-Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It is being built as an R package (`secondopinion`) and a website that runs in the visitor's browser.
+Second Opinion runs one analysis through several R packages, compares the results and explains the differences. It covers reliability, factor analysis and item response theory.
 
-The design and build plan were approved on Dec 26, 2026. Stages A (browser test), B (comparing packages), C (explaining differences) and D (suggesting a coefficient) are done. Stage E (the report and the website) is done too.
+There are three ways to use it:
 
-## Try it
+- **[Fast version](https://okanbulut-secondopinion.share.connect.posit.cloud/)**: gives results in a few seconds. Your file is sent to a server.
+- **[Private version](https://www.okanbulut.com/secondopinion/)**: runs in your browser, so your file stays on your device. It can take 30 to 40 seconds to load at first.
+- **R package**: see below.
+
+## Try it in R
 
 ```r
 install.packages(c("remotes", "psych", "GPArotation", "semTools", "MBESS", "ltm", "coefficientalpha", "haven", "sem", "OpenMx", "EFAtools", "mirt", "TAM", "eRm"))
@@ -18,7 +22,7 @@ second_opinion(d, items = 1:6, coefficient = "alpha",
 
 The example data are made up.
 
-To use the website version on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer. The public website is at [www.okanbulut.com/secondopinion](https://www.okanbulut.com/secondopinion/).
+To use the app on your own computer, install shiny and run `secondopinion::run_app()`. Your data stay on your computer.
 
 Give your `subscales` to compare each one and to get omega hierarchical from two packages. `item_statistics()` shows what each item adds.
 
@@ -35,7 +39,7 @@ For a confirmatory factor analysis, say which items belong to each factor:
 second_opinion_cfa(d, factors = list(first = 1:3, second = 4:6), packages = c("lavaan", "sem", "OpenMx"))
 ```
 
-The website compares lavaan and sem, because OpenMx has no browser version.
+The private version compares lavaan and sem, because OpenMx has no browser version.
 
 For item response theory, choose a model, or leave it out to get a first guess from the data:
 
